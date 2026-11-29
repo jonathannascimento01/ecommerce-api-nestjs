@@ -1,69 +1,311 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kezam Store - Importação de Produtos</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EFK Perfumaria e Cosmético — Importação de Produtos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c3b2e' stroke='%23d4af37' stroke-width='4'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23f6e29c' font-family='Georgia,serif' font-weight='bold' font-size='22'%3EEFK%3C/text%3E%3C/svg%3E" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: #f1f5f9; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: #1e1b4b;
+      color: #ffffff;
+      padding: 14px 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #c7d2fe;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+    }
+
+    .upload-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      max-width: 580px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      text-align: center;
+    }
+
+    .upload-card h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1e1b4b;
+      margin-bottom: 20px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 32px 24px;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .drop-zone:hover {
+      border-color: #4f46e5;
+      background: #eef2ff;
+    }
+
+    .drop-zone h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+
+    .drop-zone p {
+      font-size: 13.5px;
+      color: #64748b;
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .btn-upload {
+      background: #4f46e5;
+      color: #ffffff;
+      border: none;
+      padding: 12px 26px;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-upload:hover {
+      background: #4338ca;
+    }
+
+    .btn-upload:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status-text {
+      margin-top: 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #475569;
+      min-height: 22px;
+    }
+
+    .status-text.success { color: #15803d; }
+    .status-text.error { color: #dc2626; }
+
+    .format-hint {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+      color: #475569;
+      text-align: left;
+      line-height: 1.5;
+    }
+  </style>
 </head>
-<body style="font-family: Arial, sans-serif; padding: 40px; background: #f4f4f9;">
-
-    <div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
-        <h2 style="color: #4f46e5; text-align: center;">Kezam Store - Painel Administrativo</h2>
-        
-        <div style="margin: 20px 0; padding: 20px; border: 2px dashed #cbd5e1; border-radius: 8px; background: #f8fafc; text-align: center;">
-            <h3>📂 Importação em Lote de Produtos</h3>
-            <p style="font-size: 14px; color: #64748b; margin-bottom: 15px;">
-                Selecione a sua planilha (.xlsx ou .csv) para carregar os produtos automaticamente. A IA gerará as descrições em falta!
-            </p>
-            
-            <input type="file" id="excelFile" accept=".xlsx, .csv" style="display: none;" onchange="handleFileSelected(event)" />
-            
-            <button onclick="document.getElementById('excelFile').click()" style="background: #4f46e5; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px;">
-                Escolher Planilha
-            </button>
-            
-            <div id="fileName" style="margin-top: 15px; font-style: italic; color: #334155; font-weight: 500;"></div>
+<body>
+  <header>
+    <div class="header-inner">
+      <div style="display: flex; align-items: center; gap: 16px;">
+        <div style="width: 60px; height: 60px; border-radius: 14px; overflow: hidden; border: 2px solid #d4af37; background: radial-gradient(circle at 30% 30%, #134e3e, #072920); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+          <img
+            src="assets/logo-efk.jpg"
+            onerror="this.style.display='none'; document.getElementById('indexEfkSvg').style.display='block';"
+            alt="EFK Perfumaria e Cosmético"
+            style="width: 100%; height: 100%; object-fit: cover; display: block;"
+          />
+          <svg id="indexEfkSvg" viewBox="0 0 120 120" style="display: none; width: 54px; height: 54px;">
+            <defs>
+              <linearGradient id="indexGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6e29c" />
+                <stop offset="50%" stop-color="#d4af37" />
+                <stop offset="100%" stop-color="#e5a98c" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="56" r="46" fill="none" stroke="url(#indexGoldGrad)" stroke-width="1.8" stroke-dasharray="3 2" />
+            <circle cx="60" cy="56" r="41" fill="none" stroke="url(#indexGoldGrad)" stroke-width="1" />
+            <text x="60" y="64" text-anchor="middle" fill="url(#indexGoldGrad)" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="27" letter-spacing="1">EFK</text>
+            <text x="60" y="79" text-anchor="middle" fill="#f3d999" font-family="Arial, sans-serif" font-weight="600" font-size="6.2" letter-spacing="1.2">PERFUMARIA</text>
+            <text x="60" y="87" text-anchor="middle" fill="#e5a98c" font-family="Arial, sans-serif" font-weight="600" font-size="5.8" letter-spacing="1">&amp; COSMÉTICO</text>
+          </svg>
         </div>
+
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <h1 style="margin: 0; font-size: 20px; font-weight: 800; color: #ffffff; letter-spacing: -0.3px;">
+              EFK Perfumaria e Cosmético
+            </h1>
+            <span style="background: #0c3b2e; color: #f6e29c; border: 1px solid #d4af37; font-size: 11px; font-weight: 700; padding: 3px 11px; border-radius: 999px; letter-spacing: 0.5px;">
+              IMPORTAÇÃO DE CATÁLOGO
+            </span>
+          </div>
+          <p style="margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1;">
+            Erika Fernanda Kezam • Atualização em Lote de Produtos e Preços
+          </p>
+        </div>
+      </div>
+
+      <div class="nav-links">
+        <a href="admin.html" target="_blank" rel="noopener noreferrer">Painel Administrativo ↗</a>
+        <a href="loja.html" target="_blank" rel="noopener noreferrer">Ver Vitrine Online ↗</a>
+      </div>
     </div>
+  </header>
 
-    <script>
-        async function handleFileSelected(event) {
-            const fileInput = event.target;
-            const fileNameSpan = document.getElementById('fileName');
-            
-            if (!fileInput.files || fileInput.files.length === 0) return;
-            
-            const file = fileInput.files[0];
-            fileNameSpan.textContent = `Ficheiro selecionado: ${file.name}`;
+  <main class="main-wrapper">
+    <div class="upload-card">
+      <h2>EFK Perfumaria e Cosmético — Importação</h2>
 
-            const formData = new FormData();
-            formData.append('file', file);
+      <div class="drop-zone">
+        <h3>📂 Importação em Lote de Produtos</h3>
+        <p>
+          Selecione a sua planilha (<strong>.xlsx</strong> ou <strong>.csv</strong>) para carregar ou atualizar os produtos automaticamente. A IA gerará as descrições em falta!
+        </p>
 
-            try {
-                fileNameSpan.textContent = 'A importar produtos... ⏳';
-                
-                const response = await fetch('http://127.0.0.1:4000/products/import', {
-                    method: 'POST',
-                    body: formData,
-                });
+        <input
+          type="file"
+          id="excelFileInput"
+          accept=".xlsx,.xls,.csv"
+          style="display: none;"
+          onchange="handleFileUpload(this)"
+        />
+        <button
+          type="button"
+          id="uploadBtn"
+          class="btn-upload"
+          onclick="document.getElementById('excelFileInput').click()"
+        >
+          Escolher Planilha
+        </button>
 
-                const result = await response.json();
+        <div id="uploadStatus" class="status-text"></div>
+      </div>
 
-                if (result.success) {
-                    alert(`Sucesso! ${result.message}`);
-                    fileNameSpan.textContent = `✅ ${result.message}`;
-                } else {
-                    alert(`Erro na importação: ${result.message}`);
-                    fileNameSpan.textContent = '❌ Falha na importação.';
-                }
-            } catch (error) {
-                console.error('Erro de rede:', error);
-                alert('Erro ao comunicar com o servidor backend.');
-                fileNameSpan.textContent = '❌ Erro de conexão com o servidor.';
-            } finally {
-                fileInput.value = '';
-            }
+      <div class="format-hint">
+        <strong>Estrutura esperada nas colunas da planilha:</strong><br />
+        Coluna A: <strong>Código SKU</strong> (3 a 8 dígitos) &bull;
+        Coluna B: <strong>Nome do Produto</strong> &bull;
+        Coluna C/D: <strong>Estoque</strong> (opcional) e <strong>Preço (R$)</strong>.
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE_URL =
+      window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:4000'
+        : window.location.origin;
+
+    const IMPORT_ENDPOINT = `${API_BASE_URL}/products/import`;
+
+    async function handleFileUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const btn = document.getElementById('uploadBtn');
+      const statusEl = document.getElementById('uploadStatus');
+
+      btn.disabled = true;
+      btn.textContent = 'Processando...';
+      statusEl.className = 'status-text';
+      statusEl.textContent = `A importar "${file.name}"... ⏳`;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch(IMPORT_ENDPOINT, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const rawText = await response.text();
+        let data = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(
+            response.ok
+              ? 'Resposta inesperada do servidor.'
+              : `Erro HTTP ${response.status} no servidor ao processar a planilha.`
+          );
         }
-    </script>
+
+        if (response.ok && data.success !== false) {
+          const msg = data.message || 'Produtos importados/atualizados com sucesso!';
+          statusEl.className = 'status-text success';
+          statusEl.textContent = `✅ ${msg}`;
+          alert(msg);
+        } else {
+          const errMsg = data.message || `Falha na importação (HTTP ${response.status}).`;
+          statusEl.className = 'status-text error';
+          statusEl.textContent = `❌ ${errMsg}`;
+          alert(errMsg);
+        }
+      } catch (err) {
+        console.error('Erro na importação:', err);
+        const fallbackMsg =
+          err.message && err.message !== 'Failed to fetch'
+            ? err.message
+            : 'Erro ao comunicar com o servidor backend. Verifique se o Render está ativo ou se a planilha é muito grande.';
+        statusEl.className = 'status-text error';
+        statusEl.textContent = `❌ ${fallbackMsg}`;
+        alert(fallbackMsg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Escolher Planilha';
+        input.value = '';
+      }
+    }
+  </script>
 </body>
 </html>
