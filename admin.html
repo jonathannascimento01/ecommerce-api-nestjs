@@ -184,7 +184,7 @@
   <div class="container">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('orders', this)">Pedidos Recebidos</button>
-      <button class="tab-btn" onclick="switchTab('stock', this)">Gestão de Estoque &amp; Catálogo<button class="tab-btn" onclick="switchTab('marketing', this)">📣 Mala Direta &amp; Campanhas</button>
+      <button class="tab-btn" onclick="switchTab('stock', this)">Gestão de Estoque &amp; Catálogo</button>
     </div>
 
     <div id="ordersSection" class="section active">
@@ -212,71 +212,39 @@
       <div id="ordersList">A carregar pedidos...</div>
     </div>
 
-   <!-- SEÇÃO: MALA DIRETA & CAMPANHAS -->
-<div id="marketingSection" class="section">
-  <div class="card" style="margin-bottom: 20px;">
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-      <div>
-        <h2 style="margin: 0 0 4px; font-size: 18px; color: #0f172a;">📣 Central de Mala Direta &amp; Sazonalidade</h2>
-        <p style="margin: 0; font-size: 13px; color: #64748b;">Envie campanhas personalizadas no WhatsApp com 1 clique ou exporte sua base para E-mail Marketing e Listas de Transmissão.</p>
-      </div>
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button type="button" onclick="exportMarketingCSV('email')" style="background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
-          📧 Exportar CSV (E-mail Marketing)
-        </button>
-        <button type="button" onclick="exportMarketingCSV('contacts')" style="background: #0f766e; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer;">
-          📱 Exportar Contatos (Google / WhatsApp)
-        </button>
-      </div>
-    </div>
-
-    <!-- Templates Sazonais e Editor de Mensagem -->
-    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 16px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
-        <label for="campaignMessageTemplate" style="font-size: 13px; font-weight: 700; color: #1e293b;">Mensagem da Campanha (use <code>{nome}</code> para personalizar):</label>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" onclick="applyCampaignPreset('natal')" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">🎄 Especial de Natal</button>
-          <button type="button" onclick="applyCampaignPreset('ciclo')" style="background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">✨ Novo Ciclo / Lançamentos</button>
-          <button type="button" onclick="applyCampaignPreset('reativacao')" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">💌 Saudade / Cupom VIP</button>
+    <div id="stockSection" class="section">
+      <div class="filter-bar">
+        <div class="brand-filters">
+          <button type="button" class="brand-btn active" onclick="setBrandFilter('TODAS', this)">Todas as Marcas</button>
+          <button type="button" class="brand-btn" onclick="setBrandFilter('BOTICARIO', this)">O Boticário</button>
+          <button type="button" class="brand-btn" onclick="setBrandFilter('NATURA', this)">Natura</button>
+          <button type="button" class="brand-btn" onclick="setBrandFilter('EUDORA', this)">Eudora</button>
+          <button type="button" class="brand-btn" onclick="setBrandFilter('AVON', this)">Avon</button>
+          <button type="button" class="brand-btn" onclick="setBrandFilter('OUTRAS', this)">Outras</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="searchProduct" class="search-input" placeholder="Buscar produto ou SKU..." oninput="renderStockTable()" />
+          <span id="productCount" class="count-label"></span>
         </div>
       </div>
-      <textarea id="campaignMessageTemplate" rows="4" oninput="renderMarketingAudience()" style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 13.5px; resize: vertical;">Olá, *{nome}*! Tudo bem? ✨
 
-A *EFK Perfumaria e Cosmético* preparou uma seleção especial de Kits Presenteáveis e fragrâncias com condições exclusivas para você! 🎁
-
-Confira as novidades na nossa vitrine online:
-https://efk-perfumaria.onrender.com/loja.html
-
-Se preferir, me chame aqui que monto um kit personalizado para você!</textarea>
-    </div>
-
-    <!-- Filtros de Segmentação -->
-    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button type="button" class="sub-tab-btn active-ativos" id="segAllBtn" onclick="setMarketingSegment('ALL')">Todos os Clientes (<span id="countSegAll">0</span>)</button>
-        <button type="button" class="sub-tab-btn" id="segVipBtn" onclick="setMarketingSegment('VIP')">🏆 Clientes Recorrentes / VIP (<span id="countSegVip">0</span>)</button>
-        <button type="button" class="sub-tab-btn" id="segInactiveBtn" onclick="setMarketingSegment('INACTIVE')">⏳ +30 dias sem comprar (<span id="countSegInactive">0</span>)</button>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Foto</th>
+              <th>SKU</th>
+              <th>Produto, Marca &amp; Ações</th>
+              <th>Preço</th>
+              <th>Estoque Atual</th>
+              <th>Repor / Ajustar (+/-)</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
       </div>
-      <input type="text" id="searchMarketingCustomer" oninput="renderMarketingAudience()" placeholder="Buscar cliente por nome, WhatsApp ou e-mail..." style="padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; min-width: 260px;" />
     </div>
   </div>
-
-  <!-- Tabela de Destinatários -->
-  <div class="card" style="overflow-x: auto;">
-    <table>
-      <thead>
-        <tr>
-          <th>Cliente</th>
-          <th>WhatsApp</th>
-          <th>E-mail</th>
-          <th>Histórico</th>
-          <th>Ação Direta</th>
-        </tr>
-      </thead>
-      <tbody id="marketingAudienceBody"></tbody>
-    </table>
-  </div>
-</div>
 
   <!-- Modal Editar Dados do Produto (Nome, Preço, Marca, Categoria) -->
   <div id="editProductModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
@@ -362,216 +330,33 @@ Se preferir, me chame aqui que monto um kit personalizado para você!</textarea>
   </div>
 
   <script>
-    /* MALA DIRETA & CAMPANHAS SAZONAIS */
-    let marketingSegment = 'ALL';
+    const API_BASE_URL =
+      window.location.protocol === 'file:'
+        ? 'http://127.0.0.1:4000'
+        : window.location.origin;
 
-    function getUniqueCustomersList() {
-      const map = {};
-      const validOrders = allOrders.filter(o => o.status !== 'CANCELADO');
+    const API_URL = `${API_BASE_URL}/products`;
+    let allOrders = [];
+    let allProducts = [];
+    let selectedBrand = 'TODAS';
+    let ordersViewMode = 'ATIVOS';
+    let pendingCancelOrderId = null;
+    let editingDescriptionProductId = null;
+    let editingProductDetailsId = null;
 
-      validOrders.forEach(o => {
-        const name = (o.tbl_customers?.full_name || 'Cliente').trim();
-        const phoneRaw = (o.tbl_customers?.phone || '').trim();
-        const phoneDigits = phoneRaw.replace(/\D/g, '');
-        const emailRaw = (o.customer_email || o.tbl_customers?.email || '').trim().toLowerCase();
-        const cleanEmail = emailRaw.endsWith('@kezamstore.local') ? '' : emailRaw;
-
-        const key = phoneDigits || cleanEmail || normalizeText(name);
-        if (!key) return;
-
-        const orderDate = new Date(o.created_at);
-        if (!map[key]) {
-          map[key] = {
-            name,
-            phone: phoneRaw,
-            phoneDigits,
-            email: cleanEmail,
-            ordersCount: 0,
-            totalSpent: 0,
-            lastOrderDate: orderDate,
-          };
-        }
-        map[key].ordersCount += 1;
-        map[key].totalSpent += Number(o.total_amount || 0);
-        if (orderDate > map[key].lastOrderDate) {
-          map[key].lastOrderDate = orderDate;
-        }
-        if (!map[key].email && cleanEmail) map[key].email = cleanEmail;
-        if (!map[key].phone && phoneRaw) {
-          map[key].phone = phoneRaw;
-          map[key].phoneDigits = phoneDigits;
-        }
-      });
-
-      return Object.values(map).sort((a, b) => b.lastOrderDate - a.lastOrderDate);
-    }
-
-    function setMarketingSegment(seg) {
-      marketingSegment = seg;
-      document.getElementById('segAllBtn').className = seg === 'ALL' ? 'sub-tab-btn active-ativos' : 'sub-tab-btn';
-      document.getElementById('segVipBtn').className = seg === 'VIP' ? 'sub-tab-btn active-historico' : 'sub-tab-btn';
-      document.getElementById('segInactiveBtn').className = seg === 'INACTIVE' ? 'sub-tab-btn active-cancelados' : 'sub-tab-btn';
-      renderMarketingAudience();
-    }
-
-    function applyCampaignPreset(type) {
-      const textarea = document.getElementById('campaignMessageTemplate');
-      const presets = {
-        natal: `Olá, *{nome}*! Tudo bem? 🎄✨\n\nO *Especial de Natal da EFK Perfumaria e Cosmético* já está no ar com kits exclusivos Natura, O Boticário, Avon e Eudora!\n\nGaranta seus presentes com entrega rápida:\nhttps://efk-perfumaria.onrender.com/loja.html`,
-        ciclo: `Oi, *{nome}*! Passando para avisar que chegaram novidades e promoções do novo ciclo na *EFK Perfumaria e Cosmético*! 🌸\n\nVeja os destaques a pronta entrega:\nhttps://efk-perfumaria.onrender.com/loja.html`,
-        reativacao: `Olá, *{nome}*! Sentimos sua falta por aqui na *EFK Perfumaria e Cosmético*! 💌\n\nPreparamos condições especiais em perfumes e hidratantes para sua próxima compra. Dá uma olhada na nossa vitrine:\nhttps://efk-perfumaria.onrender.com/loja.html`,
-      };
-      if (presets[type]) {
-        textarea.value = presets[type];
-        renderMarketingAudience();
-      }
-    }
-
-    function getSentCampaignKeys() {
-      try {
-        return JSON.parse(localStorage.getItem('efk_marketing_sent_keys') || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function sendMarketingWhatsApp(customerKey, waUrl) {
-      const sent = getSentCampaignKeys();
-      if (!sent.includes(customerKey)) {
-        sent.push(customerKey);
-        localStorage.setItem('efk_marketing_sent_keys', JSON.stringify(sent));
-      }
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      renderMarketingAudience();
-    }
-
-    function renderMarketingAudience() {
-      const tbody = document.getElementById('marketingAudienceBody');
-      if (!tbody) return;
-
-      const allCustomers = getUniqueCustomersList();
-      const now = Date.now();
-      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
-
-      const vipList = allCustomers.filter(c => c.ordersCount >= 2);
-      const inactiveList = allCustomers.filter(c => (now - c.lastOrderDate.getTime()) >= thirtyDaysMs);
-
-      document.getElementById('countSegAll').textContent = allCustomers.length;
-      document.getElementById('countSegVip').textContent = vipList.length;
-      document.getElementById('countSegInactive').textContent = inactiveList.length;
-
-      let base = allCustomers;
-      if (marketingSegment === 'VIP') base = vipList;
-      else if (marketingSegment === 'INACTIVE') base = inactiveList;
-
-      const search = normalizeText(document.getElementById('searchMarketingCustomer')?.value || '');
-      const filtered = base.filter(c => {
-        if (!search) return true;
-        return normalizeText(`${c.name} ${c.phone} ${c.email}`).includes(search);
-      });
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #64748b; padding: 24px;">Nenhum cliente encontrado neste segmento.</td></tr>';
-        return;
-      }
-
-      const rawTemplate = document.getElementById('campaignMessageTemplate')?.value || '';
-      const sentKeys = getSentCampaignKeys();
-
-      tbody.innerHTML = filtered.map(c => {
-        const firstName = c.name.split(' ')[0];
-        const personalizedMsg = rawTemplate.replace(/\{nome\}/gi, firstName);
-        const waDigits = c.phoneDigits
-          ? (c.phoneDigits.startsWith('55') ? c.phoneDigits : `55${c.phoneDigits}`)
-          : '';
-        const waUrl = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(personalizedMsg)}` : '';
-        const safeWaUrl = waUrl.replace(/'/g, '%27');
-        const customerKey = `${c.phoneDigits || c.email}_${rawTemplate.slice(0, 20)}`;
-        const alreadySent = sentKeys.includes(customerKey);
-
-        const totalFmt = c.totalSpent.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        const lastDateFmt = c.lastOrderDate.toLocaleDateString('pt-BR');
-
-        const waActionBtn = waDigits
-          ? `<button type="button" onclick="sendMarketingWhatsApp('${customerKey.replace(/'/g, '')}', '${safeWaUrl}')" style="background: ${alreadySent ? '#64748b' : '#16a34a'}; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-               ${alreadySent ? '✓ Enviado (Reenviar)' : '📲 Enviar no WhatsApp'}
-             </button>`
-          : '<span style="font-size: 12px; color: #94a3b8;">Sem WhatsApp</span>';
-
-        return `
-          <tr>
-            <td><strong>${c.name}</strong></td>
-            <td style="white-space: nowrap;">${c.phone || '-'}</td>
-            <td>${c.email || '<span style="color:#94a3b8;">Não informado</span>'}</td>
-            <td style="white-space: nowrap;">
-              <strong>${c.ordersCount} pedido(s)</strong> • ${totalFmt}
-              <div style="font-size: 11px; color: #64748b;">Última compra: ${lastDateFmt}</div>
-            </td>
-            <td style="white-space: nowrap;">${waActionBtn}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function exportMarketingCSV(mode) {
-      const customers = getUniqueCustomersList();
-      if (customers.length === 0) {
-        alert('Ainda não há clientes registrados para exportar.');
-        return;
-      }
-
-      let csvContent = '';
-      let fileName = '';
-
-      if (mode === 'email') {
-        const withEmail = customers.filter(c => c.email);
-        if (withEmail.length === 0) {
-          alert('Nenhum cliente possui e-mail real cadastrado até o momento.');
-          return;
-        }
-        csvContent = 'Nome;Email;WhatsApp;Total_Pedidos;Valor_Gasto\n' +
-          withEmail.map(c => `"${c.name}";"${c.email}";"${c.phone}";${c.ordersCount};"${c.totalSpent.toFixed(2)}"`).join('\n');
-        fileName = 'efk_clientes_email_marketing.csv';
-      } else {
-        const withPhone = customers.filter(c => c.phoneDigits);
-        csvContent = 'Name,Given Name,Phone 1 - Type,Phone 1 - Value,E-mail 1 - Value\n' +
-          withPhone.map(c => `"EFK - ${c.name}","${c.name}","Mobile","+${c.phoneDigits.startsWith('55') ? c.phoneDigits : '55' + c.phoneDigits}","${c.email}"`).join('\n');
-        fileName = 'efk_contatos_whatsapp_google.csv';
-      }
-
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    }
     setInterval(() => {
       if (!document.hidden) {
         loadOrders();
       }
     }, 15000);
 
-   function switchTab(tab, btn) {
+    function switchTab(tab, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       btn.classList.add('active');
-
-      const sectionMap = {
-        orders: 'ordersSection',
-        stock: 'stockSection',
-        marketing: 'marketingSection',
-      };
-      document.getElementById(sectionMap[tab] || 'ordersSection').classList.add('active');
-
+      document.getElementById(tab === 'orders' ? 'ordersSection' : 'stockSection').classList.add('active');
       if (tab === 'stock' && allProducts.length === 0) {
         loadStock();
-      }
-      if (tab === 'marketing') {
-        renderMarketingAudience();
       }
     }
 
