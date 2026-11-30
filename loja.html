@@ -1199,14 +1199,46 @@
     }
     .checkout-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(232, 93, 4, 0.28); }
     .checkout-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+    .whatsapp-direct-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: #16a34a;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .whatsapp-direct-btn:hover {
+      background: #15803d;
+      transform: translateY(-1px);
+    }
+    .secondary-continue-btn {
+      width: 100%;
+      background: #f1f5f9;
+      color: var(--boti-forest);
+      border: 1px solid rgba(0, 122, 77, 0.24);
+      padding: 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
     .logout-link { display: block; text-align: center; margin-top: 9px; font-size: 12px; color: var(--muted-forest); text-decoration: underline; cursor: pointer; background: none; border: none; width: 100%; }
 
     .confirm-modal { display: none; position: fixed; inset: 0; background: rgba(19, 56, 44, 0.50); backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
     .confirm-modal.open { display: flex; }
-    .confirm-card { background: #ffffff; border: 1px solid #ffffff; border-radius: 26px; padding: 36px 28px; max-width: 400px; width: 100%; text-align: center; box-shadow: 0 20px 44px rgba(19, 56, 44, 0.24); color: var(--boti-forest); }
+    .confirm-card { background: #ffffff; border: 1px solid #ffffff; border-radius: 26px; padding: 36px 28px; max-width: 420px; width: 100%; text-align: center; box-shadow: 0 20px 44px rgba(19, 56, 44, 0.24); color: var(--boti-forest); }
     .confirm-icon { width: 56px; height: 56px; background: linear-gradient(135deg, #FFE2CC, #D4F1E4); color: var(--boti-emerald); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; font-weight: bold; }
     .confirm-card h3 { font-size: 20px; color: var(--boti-forest); margin-bottom: 8px; }
-    .confirm-card p { font-size: 14px; color: var(--muted-forest); line-height: 1.5; margin-bottom: 22px; }
+    .confirm-card p { font-size: 14px; color: var(--muted-forest); line-height: 1.5; margin-bottom: 20px; }
 
     @media (max-width: 900px) {
       header { padding: 14px 20px; }
@@ -1628,19 +1660,23 @@
     </div>
   </div>
 
-  <!-- Modal de Pedido Confirmado -->
+  <!-- Modal de Pedido Confirmado com Link Direto wa.me -->
   <div class="confirm-modal" id="confirmModal">
     <div class="confirm-card">
       <div class="confirm-icon">&#10003;</div>
       <h3>Pedido Confirmado!</h3>
-      <p id="confirmMessage">O seu pedido foi enviado diretamente para a nossa equipa no WhatsApp. Em breve entraremos em contato!</p>
-      <button class="checkout-btn" onclick="closeConfirmModal()">Continuar Comprando</button>
+      <p id="confirmMessage">O seu pedido foi registrado com sucesso! Clique no botão abaixo para enviar o resumo diretamente no nosso WhatsApp.</p>
+      <a id="confirmWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-direct-btn">
+        Enviar Resumo no WhatsApp
+      </a>
+      <button type="button" class="secondary-continue-btn" onclick="closeConfirmModal()">Continuar Comprando</button>
     </div>
   </div>
 
   <script>
     const API_BASE_URL = window.location.protocol === 'file:' ? 'http://127.0.0.1:4000' : window.location.origin;
     const PRODUCTS_API_URL = `${API_BASE_URL}/products`;
+    const STORE_WHATSAPP_NUMBER = '5511995449855';
     const CUSTOMER_STORAGE_KEY = 'kezam_logged_customer';
     const CUSTOMER_PROFILES_DB_KEY = 'kezam_customers_profiles';
 
@@ -1743,11 +1779,20 @@
       return copy;
     }
 
+    function resolveSafeImageUrl(product) {
+      const rawImg = product.tbl_product_images?.[0]?.image_url || product.image_url || product.image || '';
+      if (!rawImg) return '';
+      const fullPath = rawImg.startsWith('http') || rawImg.startsWith('/') || rawImg.startsWith('assets/')
+        ? rawImg
+        : `assets/${rawImg}`;
+      return encodeURI(fullPath);
+    }
+
     function buildProductCardHTML(p) {
       const brand = getProductBrand(p);
       const stock = p.tbl_stock?.quantity ?? 0;
       const priceFormatted = Number(p.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      const imageUrl = p.tbl_product_images?.[0]?.image_url || p.image_url || p.image;
+      const imageUrl = resolveSafeImageUrl(p);
       const isKit = normalizeText(p.product_name).includes('kit');
 
       let badgeHTML = '';
@@ -1995,7 +2040,7 @@
       }
 
       listEl.innerHTML = available.map(p => {
-        const imgUrl = p.tbl_product_images?.[0]?.image_url || p.image_url || p.image;
+        const imgUrl = resolveSafeImageUrl(p);
         const brand = getProductBrand(p);
         const priceFmt = Number(p.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const thumbHTML = imgUrl
@@ -2255,7 +2300,7 @@
       const brand = getProductBrand(product);
       const stock = product.tbl_stock?.quantity ?? 0;
       const priceFormatted = Number(product.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      const imageUrl = product.tbl_product_images?.[0]?.image_url || product.image_url || product.image;
+      const imageUrl = resolveSafeImageUrl(product);
 
       const imgBox = document.getElementById('modalImgContainer');
       imgBox.innerHTML = imageUrl
@@ -2391,6 +2436,36 @@
       container.innerHTML = itemsHTML + giftSummaryHTML + cardNoteHTML;
     }
 
+    function buildOrderWhatsAppUrl(orderNumber, customer, deliveryAddress, itemsList, gift, cardNote, finalTotal) {
+      const itemsText = itemsList
+        .map(item => `- ${item.quantity}x ${item.product_name} (SKU: ${item.sku}) - ${(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`)
+        .join('\n');
+
+      const lines = [
+        `Ola, EFK Perfumaria e Cosmetico! Acabei de realizar um pedido na loja online.`,
+        ``,
+        `*Pedido:* #${orderNumber}`,
+        `*Cliente:* ${customer.fullName}`,
+        `*WhatsApp:* ${customer.phone}`,
+        `*Entrega:* ${deliveryAddress}`,
+        ``,
+        `*Itens do Pedido:*`,
+        itemsText,
+      ];
+
+      if (gift && gift.price > 0) {
+        lines.push(`- Embalagem: ${gift.label} (+${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`);
+      }
+      if (cardNote) {
+        lines.push(`- Mensagem do Cartao: "${cardNote}"`);
+      }
+
+      lines.push('');
+      lines.push(`*Total:* ${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`);
+
+      return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+    }
+
     async function checkout() {
       if (!loggedCustomer || !loggedCustomer.fullName || !loggedCustomer.phone || !loggedCustomer.address) {
         alert('Você precisa fazer o seu cadastro antes de finalizar o pedido.');
@@ -2408,12 +2483,18 @@
       btn.textContent = 'Enviando pedido...';
 
       const gift = getSelectedGiftWrap();
-      const giftNote = gift.price > 0
-        ? ` | 🎁 Embalagem: ${gift.label} (+${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
-        : '';
-      const cardNote = customKitCardNote ? ` | 💌 Cartão: "${customKitCardNote}"` : '';
+      const productsSubtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const finalTotal = productsSubtotal + gift.price;
+      const itemsSnapshot = [...cart];
+      const cardNoteSnapshot = customKitCardNote;
 
-      const fullDeliveryAddress = `${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` - ${loggedCustomer.complement}` : ''}${loggedCustomer.cep ? ` (CEP: ${loggedCustomer.cep})` : ''}${giftNote}${cardNote}`;
+      const baseAddress = `${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` - ${loggedCustomer.complement}` : ''}${loggedCustomer.cep ? ` (CEP: ${loggedCustomer.cep})` : ''}`;
+
+      const giftNote = gift.price > 0
+        ? ` | Embalagem: ${gift.label} (+${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
+        : '';
+      const cardNote = cardNoteSnapshot ? ` | Cartao: "${cardNoteSnapshot}"` : '';
+      const fullDeliveryAddress = `${baseAddress}${giftNote}${cardNote}`;
 
       try {
         const res = await fetch(`${API_BASE_URL}/products/checkout`, {
@@ -2425,19 +2506,33 @@
             customerPhone: loggedCustomer.phone,
             customerAddress: fullDeliveryAddress,
             giftOption: gift.price > 0 ? { label: gift.label, price: gift.price } : null,
-            cardMessage: customKitCardNote || null,
-            items: cart,
+            cardMessage: cardNoteSnapshot || null,
+            items: itemsSnapshot,
           }),
         });
         const result = await res.json();
         if (result.success) {
+          const waUrl = buildOrderWhatsAppUrl(
+            result.orderNumber,
+            loggedCustomer,
+            baseAddress,
+            itemsSnapshot,
+            gift,
+            cardNoteSnapshot,
+            finalTotal
+          );
+
           cart = [];
           customKitCardNote = '';
           document.getElementById('giftOptionSelect').value = 'none';
           updateCartUI();
           toggleCart();
           loadProducts();
-          document.getElementById('confirmMessage').textContent = `Olá, ${loggedCustomer.fullName}! O pedido #${result.orderNumber} para entrega em "${fullDeliveryAddress}" foi registrado e enviado para a nossa equipa no WhatsApp!`;
+
+          const waBtn = document.getElementById('confirmWhatsAppLink');
+          if (waBtn) waBtn.href = waUrl;
+
+          document.getElementById('confirmMessage').textContent = `Olá, ${loggedCustomer.fullName}! O pedido #${result.orderNumber} foi registrado com sucesso. Clique abaixo para enviar o resumo direto para o nosso WhatsApp!`;
           document.getElementById('confirmModal').classList.add('open');
         } else {
           alert(`Erro: ${result.message}`);
