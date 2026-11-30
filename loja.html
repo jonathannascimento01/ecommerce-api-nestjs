@@ -1660,14 +1660,17 @@
     </div>
   </div>
 
-  <!-- Modal de Pedido Confirmado com Link Direto wa.me -->
+  <!-- Modal de Pedido Confirmado com Links Diretos wa.me -->
   <div class="confirm-modal" id="confirmModal">
     <div class="confirm-card">
       <div class="confirm-icon">&#10003;</div>
       <h3>Pedido Confirmado!</h3>
-      <p id="confirmMessage">O seu pedido foi registrado com sucesso! Clique no botão abaixo para enviar o resumo diretamente no nosso WhatsApp.</p>
-      <a id="confirmWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-direct-btn">
-        Enviar Resumo no WhatsApp
+      <p id="confirmMessage">O seu pedido foi registrado com sucesso! Clique em um dos botões abaixo para enviar o resumo diretamente no WhatsApp.</p>
+      <a id="confirmWhatsAppLink1" href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-direct-btn">
+        Enviar Resumo (WhatsApp 1 - SP)
+      </a>
+      <a id="confirmWhatsAppLink2" href="#" target="_blank" rel="noopener noreferrer" class="whatsapp-direct-btn" style="background: #0d9488;">
+        Enviar Resumo (WhatsApp 2 - PE)
       </a>
       <button type="button" class="secondary-continue-btn" onclick="closeConfirmModal()">Continuar Comprando</button>
     </div>
@@ -1676,7 +1679,8 @@
   <script>
     const API_BASE_URL = window.location.protocol === 'file:' ? 'http://127.0.0.1:4000' : window.location.origin;
     const PRODUCTS_API_URL = `${API_BASE_URL}/products`;
-    const STORE_WHATSAPP_NUMBER = '5511995449855';
+    const STORE_WHATSAPP_NUMBER_1 = '5511995449855';
+    const STORE_WHATSAPP_NUMBER_2 = '5581997422792';
     const CUSTOMER_STORAGE_KEY = 'kezam_logged_customer';
     const CUSTOMER_PROFILES_DB_KEY = 'kezam_customers_profiles';
 
@@ -1782,9 +1786,15 @@
     function resolveSafeImageUrl(product) {
       const rawImg = product.tbl_product_images?.[0]?.image_url || product.image_url || product.image || '';
       if (!rawImg) return '';
-      const fullPath = rawImg.startsWith('http') || rawImg.startsWith('/') || rawImg.startsWith('assets/')
-        ? rawImg
-        : `assets/${rawImg}`;
+      let decoded = rawImg;
+      try {
+        decoded = decodeURI(rawImg);
+      } catch (e) {
+        decoded = rawImg;
+      }
+      const fullPath = decoded.startsWith('http') || decoded.startsWith('/') || decoded.startsWith('assets/')
+        ? decoded
+        : `assets/${decoded}`;
       return encodeURI(fullPath);
     }
 
@@ -2436,7 +2446,7 @@
       container.innerHTML = itemsHTML + giftSummaryHTML + cardNoteHTML;
     }
 
-    function buildOrderWhatsAppUrl(orderNumber, customer, deliveryAddress, itemsList, gift, cardNote, finalTotal) {
+    function buildOrderWhatsAppUrl(targetNumber, orderNumber, customer, deliveryAddress, itemsList, gift, cardNote, finalTotal) {
       const itemsText = itemsList
         .map(item => `- ${item.quantity}x ${item.product_name} (SKU: ${item.sku}) - ${(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`)
         .join('\n');
@@ -2463,7 +2473,7 @@
       lines.push('');
       lines.push(`*Total:* ${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`);
 
-      return `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+      return `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
     }
 
     async function checkout() {
@@ -2512,7 +2522,18 @@
         });
         const result = await res.json();
         if (result.success) {
-          const waUrl = buildOrderWhatsAppUrl(
+          const waUrl1 = buildOrderWhatsAppUrl(
+            STORE_WHATSAPP_NUMBER_1,
+            result.orderNumber,
+            loggedCustomer,
+            baseAddress,
+            itemsSnapshot,
+            gift,
+            cardNoteSnapshot,
+            finalTotal
+          );
+          const waUrl2 = buildOrderWhatsAppUrl(
+            STORE_WHATSAPP_NUMBER_2,
             result.orderNumber,
             loggedCustomer,
             baseAddress,
@@ -2529,8 +2550,10 @@
           toggleCart();
           loadProducts();
 
-          const waBtn = document.getElementById('confirmWhatsAppLink');
-          if (waBtn) waBtn.href = waUrl;
+          const waBtn1 = document.getElementById('confirmWhatsAppLink1');
+          const waBtn2 = document.getElementById('confirmWhatsAppLink2');
+          if (waBtn1) waBtn1.href = waUrl1;
+          if (waBtn2) waBtn2.href = waUrl2;
 
           document.getElementById('confirmMessage').textContent = `Olá, ${loggedCustomer.fullName}! O pedido #${result.orderNumber} foi registrado com sucesso. Clique abaixo para enviar o resumo direto para o nosso WhatsApp!`;
           document.getElementById('confirmModal').classList.add('open');
