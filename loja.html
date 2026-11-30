@@ -1798,6 +1798,18 @@
       return encodeURI(fullPath);
     }
 
+    function handleImgFallback(img) {
+      const step = Number(img.dataset.step || 0);
+      const base = img.src.replace(/\.(png|jpe?g|webp)$/i, '');
+      const exts = ['.jpeg', '.jpg', '.png'];
+      if (step < exts.length) {
+        img.dataset.step = String(step + 1);
+        img.src = base + exts[step];
+      } else {
+        img.outerHTML = '<svg class="placeholder-icon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#007A4D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"></path><rect x="6" y="7" width="12" height="14" rx="3"></rect><circle cx="12" cy="14" r="2"></circle></svg>';
+      }
+    }
+
     function buildProductCardHTML(p) {
       const brand = getProductBrand(p);
       const stock = p.tbl_stock?.quantity ?? 0;
@@ -1815,7 +1827,7 @@
       }
 
       const visualHTML = imageUrl
-        ? `<img src="${imageUrl}" alt="${p.product_name}" loading="lazy" />`
+        ? `<img src="${imageUrl}" alt="${p.product_name}" loading="lazy" onerror="handleImgFallback(this)" />`
         : `<svg class="placeholder-icon" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#007A4D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4H9z"></path><rect x="6" y="7" width="12" height="14" rx="3"></rect><circle cx="12" cy="14" r="2"></circle></svg>`;
 
       const actionHTML = stock > 0
