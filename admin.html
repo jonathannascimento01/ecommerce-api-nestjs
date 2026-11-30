@@ -194,14 +194,14 @@
             Pedidos Ativos (<span id="countAtivos">0</span>)
           </button>
           <button type="button" id="tabOrdersHistory" class="sub-tab-btn" onclick="setOrdersView('HISTORICO')">
-            Histórico / Entregues (<span id="countHistorico">0</span>)
-          </button>
-          <button type="button" id="tabOrdersCancelled" class="sub-tab-btn" onclick="setOrdersView('CANCELADOS')">
-            Cancelados (<span id="countCancelados">0</span>)
-          </button>
-          <button type="button" id="tabOrdersFidelidade" class="sub-tab-btn" onclick="setOrdersView('FIDELIDADE')">
-            Histórico dos pedidos (<span id="countFidelidade">0</span>)
-          </button>
+  Entregues (<span id="countHistorico">0</span>)
+</button>
+<button type="button" id="tabOrdersCancelled" class="sub-tab-btn" onclick="setOrdersView('CANCELADOS')">
+  Cancelados (<span id="countCancelados">0</span>)
+</button>
+<button type="button" id="tabOrdersFidelidade" class="sub-tab-btn" onclick="setOrdersView('FIDELIDADE')">
+  🏆 Fidelidade &amp; Clientes (<span id="countFidelidade">0</span>)
+</button>
         </div>
         <div class="search-box">
           <input type="text" id="searchOrderCustomer" class="search-input" placeholder="Filtrar por cliente, WhatsApp ou #pedido..." oninput="renderOrders()" />
@@ -328,7 +328,8 @@
       </div>
     </div>
   </div>
-
+  
+  <div id="marketingSection" class="section">...</div>
   <script>
     const API_BASE_URL =
       window.location.protocol === 'file:'
@@ -355,9 +356,10 @@
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(tab === 'orders' ? 'ordersSection' : 'stockSection').classList.add('active');
-      if (tab === 'stock' && allProducts.length === 0) {
-        loadStock();
-      }
+      if (tab === 'marketing') {
+  document.getElementById('marketingSection')?.classList.add('active');
+  renderMarketingAudience();
+}
     }
 
     function setOrdersView(mode) {
@@ -1038,6 +1040,202 @@
     }
 
     loadOrders();
+    /* =========================================================
+       MALA DIRETA & CAMPANHAS SAZONAIS
+       ========================================================= */
+    let marketingSegment = 'ALL';
+
+    function getUniqueCustomersList() {
+      const map = {};
+      const validOrders = (typeof allOrders !== 'undefined' ? allOrders : []).filter(o => o.status !== 'CANCELADO');
+
+      validOrders.forEach(o => {
+        const name = (o.tbl_customers?.full_name || 'Cliente').trim();
+        const phoneRaw = (o.tbl_customers?.phone || '').trim();
+        const phoneDigits = phoneRaw.replace(/\D/g, '');
+        const emailRaw = (o.customer_email || o.tbl_customers?.email || '').trim().toLowerCase();
+        const cleanEmail = emailRaw.endsWith('@kezamstore.local') ? '' : emailRaw;
+
+        const key = phoneDigits || cleanEmail || normalizeText(name);
+        if (!key) return;
+
+        const orderDate = new Date(o.created_at);
+        if (!map[key]) {
+          map[key] = {
+            name,
+            phone: phoneRaw,
+            phoneDigits,
+            email: cleanEmail,
+            ordersCount: 0,
+            totalSpent: 0,
+            lastOrderDate: orderDate,
+          };
+        }
+        map[key].ordersCount += 1;
+        map[key].totalSpent += Number(o.total_amount || 0);
+        if (orderDate > map[key].lastOrderDate) {
+          map[key].lastOrderDate = orderDate;
+        }
+        if (!map[key].email && cleanEmail) map[key].email = cleanEmail;
+        if (!map[key].phone && phoneRaw) {
+          map[key].phone = phoneRaw;
+          map[key].phoneDigits = phoneDigits;
+        }
+      });
+
+      return Object.values(map).sort((a, b) => b.lastOrderDate - a.lastOrderDate);
+    }
+
+    function setMarketingSegment(seg) {
+      marketingSegment = seg;
+      const btnAll = document.getElementById('segAllBtn');
+      const btnVip = document.getElementById('segVipBtn');
+      const btnInactive = document.getElementById('segInactiveBtn');
+      if (btnAll) btnAll.className = seg === 'ALL' ? 'sub-tab-btn active-ativos' : 'sub-tab-btn';
+      if (btnVip) btnVip.className = seg === 'VIP' ? 'sub-tab-btn active-historico' : 'sub-tab-btn';
+      if (btnInactive) btnInactive.className = seg === 'INACTIVE' ? 'sub-tab-btn active-cancelados' : 'sub-tab-btn';
+      renderMarketingAudience();
+    }
+
+    function applyCampaignPreset(type) {
+      const textarea = document.getElementById('campaignMessageTemplate');
+      if (!textarea) return;
+      const presets = {
+        natal: `Olá, *{nome}*! Tudo bem? 🎄✨\n\nO *Especial de Natal da EFK Perfumaria e Cosmético* já está no ar com kits exclusivos Natura, O Boticário, Avon e Eudora!\n\nGaranta seus presentes com entrega rápida:\nhttps://efk-perfumaria.onrender.com/loja.html`,
+        ciclo: `Oi, *{nome}*! Passando para avisar que chegaram novidades e promoções do novo ciclo na *EFK Perfumaria e Cosmético*! 🌸\n\nVeja os destaques a pronta entrega:\nhttps://efk-perfumaria.onrender.com/loja.html`,
+        reativacao: `Olá, *{nome}*! Sentimos sua falta por aqui na *EFK Perfumaria e Cosmético*! 💌\n\nPreparamos condições especiais em perfumes e hidratantes para sua próxima compra. Dá uma olhada na nossa vitrine:\nhttps://efk-perfumaria.onrender.com/loja.html`,
+      };
+      if (presets[type]) {
+        textarea.value = presets[type];
+        renderMarketingAudience();
+      }
+    }
+
+    function getSentCampaignKeys() {
+      try {
+        return JSON.parse(localStorage.getItem('efk_marketing_sent_keys') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function sendMarketingWhatsApp(customerKey, waUrl) {
+      const sent = getSentCampaignKeys();
+      if (!sent.includes(customerKey)) {
+        sent.push(customerKey);
+        localStorage.setItem('efk_marketing_sent_keys', JSON.stringify(sent));
+      }
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      renderMarketingAudience();
+    }
+
+    function renderMarketingAudience() {
+      const tbody = document.getElementById('marketingAudienceBody');
+      if (!tbody) return;
+
+      const allCustomers = getUniqueCustomersList();
+      const now = Date.now();
+      const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+
+      const vipList = allCustomers.filter(c => c.ordersCount >= 2);
+      const inactiveList = allCustomers.filter(c => (now - c.lastOrderDate.getTime()) >= thirtyDaysMs);
+
+      const countAll = document.getElementById('countSegAll');
+      const countVip = document.getElementById('countSegVip');
+      const countInactive = document.getElementById('countSegInactive');
+      if (countAll) countAll.textContent = allCustomers.length;
+      if (countVip) countVip.textContent = vipList.length;
+      if (countInactive) countInactive.textContent = inactiveList.length;
+
+      let base = allCustomers;
+      if (marketingSegment === 'VIP') base = vipList;
+      else if (marketingSegment === 'INACTIVE') base = inactiveList;
+
+      const search = normalizeText(document.getElementById('searchMarketingCustomer')?.value || '');
+      const filtered = base.filter(c => {
+        if (!search) return true;
+        return normalizeText(`${c.name} ${c.phone} ${c.email}`).includes(search);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #64748b; padding: 24px;">Nenhum cliente encontrado neste segmento.</td></tr>';
+        return;
+      }
+
+      const rawTemplate = document.getElementById('campaignMessageTemplate')?.value || '';
+      const sentKeys = getSentCampaignKeys();
+
+      tbody.innerHTML = filtered.map(c => {
+        const firstName = c.name.split(' ')[0];
+        const personalizedMsg = rawTemplate.replace(/\{nome\}/gi, firstName);
+        const waDigits = c.phoneDigits
+          ? (c.phoneDigits.startsWith('55') ? c.phoneDigits : `55${c.phoneDigits}`)
+          : '';
+        const waUrl = waDigits ? `https://wa.me/${waDigits}?text=${encodeURIComponent(personalizedMsg)}` : '';
+        const safeWaUrl = waUrl.replace(/'/g, '%27');
+        const customerKey = `${c.phoneDigits || c.email}_${rawTemplate.slice(0, 20)}`;
+        const alreadySent = sentKeys.includes(customerKey);
+
+        const totalFmt = c.totalSpent.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const lastDateFmt = c.lastOrderDate.toLocaleDateString('pt-BR');
+
+        const waActionBtn = waDigits
+          ? `<button type="button" onclick="sendMarketingWhatsApp('${customerKey.replace(/'/g, '')}', '${safeWaUrl}')" style="background: ${alreadySent ? '#64748b' : '#16a34a'}; color: #fff; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer;">
+               ${alreadySent ? '✓ Enviado (Reenviar)' : '📲 Enviar no WhatsApp'}
+             </button>`
+          : '<span style="font-size: 12px; color: #94a3b8;">Sem WhatsApp</span>';
+
+        return `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td style="white-space: nowrap;">${c.phone || '-'}</td>
+            <td>${c.email || '<span style="color:#94a3b8;">Não informado</span>'}</td>
+            <td style="white-space: nowrap;">
+              <strong>${c.ordersCount} pedido(s)</strong> • ${totalFmt}
+              <div style="font-size: 11px; color: #64748b;">Última compra: ${lastDateFmt}</div>
+            </td>
+            <td style="white-space: nowrap;">${waActionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportMarketingCSV(mode) {
+      const customers = getUniqueCustomersList();
+      if (customers.length === 0) {
+        alert('Ainda não há clientes registrados para exportar.');
+        return;
+      }
+
+      let csvContent = '';
+      let fileName = '';
+
+      if (mode === 'email') {
+        const withEmail = customers.filter(c => c.email);
+        if (withEmail.length === 0) {
+          alert('Nenhum cliente possui e-mail real cadastrado até o momento.');
+          return;
+        }
+        csvContent = 'Nome;Email;WhatsApp;Total_Pedidos;Valor_Gasto\n' +
+          withEmail.map(c => `"${c.name}";"${c.email}";"${c.phone}";${c.ordersCount};"${c.totalSpent.toFixed(2)}"`).join('\n');
+        fileName = 'efk_clientes_email_marketing.csv';
+      } else {
+        const withPhone = customers.filter(c => c.phoneDigits);
+        csvContent = 'Name,Given Name,Phone 1 - Type,Phone 1 - Value,E-mail 1 - Value\n' +
+          withPhone.map(c => `"EFK - ${c.name}","${c.name}","Mobile","+${c.phoneDigits.startsWith('55') ? c.phoneDigits : '55' + c.phoneDigits}","${c.email}"`).join('\n');
+        fileName = 'efk_contatos_whatsapp_google.csv';
+      }
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
     loadStock();
   </script>
 </body>
