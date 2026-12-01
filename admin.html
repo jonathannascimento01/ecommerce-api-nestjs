@@ -519,7 +519,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
 
     setInterval(() => {
       if (!document.hidden) {
-        loadOrders();
+        Promise.all([loadOrders(), loadStock()]);
       }
     }, 15000);
 
@@ -5810,6 +5810,7 @@ async function exportMarketingCSV(type) {
   </script>
 </body>
 </html>
+
 
 
 
