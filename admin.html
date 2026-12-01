@@ -183,10 +183,11 @@
 
   <div class="container">
     <!-- CONTROLE DE SAZONALIDADE DA VITRINE -->
+<!-- CONTROLE DE SAZONALIDADE COM DATA E HORA -->
 <div style="background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 18px; margin: 18px auto 20px; max-width: 1200px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);">
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
     <div style="font-size: 15px; font-weight: 800; color: #13382C;">
-      🎨 Sazonalidade da Vitrine (Banner de Kits &amp; Presentes)
+      🎨 Sazonalidade da Vitrine (Agendamento por Data e Hora)
     </div>
     <span id="adminSeasonalActiveBadge" style="font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #D4F1E4; color: #007A4D;">
       Modo Automático
@@ -194,12 +195,12 @@
   </div>
 
   <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end;">
-    <div style="min-width: 230px; flex: 1;">
+    <div style="min-width: 220px; flex: 1;">
       <label for="adminSeasonalMode" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px;">
         Tema da Vitrine:
       </label>
       <select id="adminSeasonalMode" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 600; color: #1e293b; background: #f8fafc;">
-        <option value="auto">🔄 Automático pela Data</option>
+        <option value="auto">🔄 Automático pela Data e Hora</option>
         <option value="natal">🎄 Especial de Natal</option>
         <option value="reveillon">🥂 Ano Novo &amp; Verão</option>
         <option value="maes">💐 Dia das Mães</option>
@@ -210,15 +211,22 @@
       </select>
     </div>
 
-    <div style="min-width: 180px;">
+    <div style="min-width: 155px;">
       <label for="adminSeasonalDate" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px;">
-        Data de Referência (Modo Auto):
+        Data de Referência:
       </label>
       <input type="date" id="adminSeasonalDate" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; color: #1e293b; background: #f8fafc;" />
     </div>
 
+    <div style="min-width: 125px;">
+      <label for="adminSeasonalTime" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px;">
+        Hora de Virada:
+      </label>
+      <input type="time" id="adminSeasonalTime" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; color: #1e293b; background: #f8fafc;" />
+    </div>
+
     <button type="button" onclick="resetAdminSeasonalConfig()" style="padding: 9px 16px; border-radius: 8px; border: none; background: #007A4D; color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer;">
-      Usar Data de Hoje
+      Usar Agora (Hoje)
     </button>
 
     <a href="/loja.html" target="_blank" style="padding: 9px 16px; border-radius: 8px; border: 1.5px solid #E85D04; background: #FFF7ED; color: #E85D04; font-size: 12.5px; font-weight: 700; text-decoration: none;">
@@ -1329,48 +1337,56 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
     function initAdminSeasonalControls() {
       const modeEl = document.getElementById('adminSeasonalMode');
       const dateEl = document.getElementById('adminSeasonalDate');
+      const timeEl = document.getElementById('adminSeasonalTime');
       const badgeEl = document.getElementById('adminSeasonalActiveBadge');
-      if (!modeEl || !dateEl) return;
+      if (!modeEl || !dateEl || !timeEl) return;
 
+      const now = new Date();
+      const defaultDate = now.toISOString().split('T')[0];
+      const defaultTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      function initSeasonalBanner() {
       const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
-      const savedDate = localStorage.getItem('efk_seasonal_date') || new Date().toISOString().split('T')[0];
+      const savedDate = localStorage.getItem('efk_seasonal_date') || '';
+      const savedTime = localStorage.getItem('efk_seasonal_time') || '00:00';
+      let themeKey = savedMode;
 
-      modeEl.value = savedMode;
-      dateEl.value = savedDate;
-      if (badgeEl) {
-        badgeEl.textContent = savedMode === 'auto' ? 'Modo Automático' : `Tema Fixo: ${modeEl.options[modeEl.selectedIndex].text}`;
+      if (savedMode === 'auto' || !SEASONAL_THEMES[savedMode]) {
+        const refDate = savedDate
+          ? new Date(`${savedDate}T${savedTime}:00`)
+          : new Date();
+        themeKey = detectSeasonFromDate(refDate);
       }
+
+      const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.natal;
+      const section = document.getElementById('seasonalBannerSection');
+      if (!section) return;
+
+      section.className = `featured-kits-section ${cfg.cssClass}`.trim();
+      const iconL = document.getElementById('seasonalIconLeft');
+      const iconR = document.getElementById('seasonalIconRight');
+      const titleEl = document.getElementById('seasonalBannerTitle');
+      const subEl = document.getElementById('seasonalBannerSubtitle');
+      const garlandEl = document.getElementById('seasonalGarland');
+
+      if (iconL) iconL.textContent = cfg.iconLeft;
+      if (iconR) iconR.textContent = cfg.iconRight;
+      if (titleEl) titleEl.textContent = cfg.title;
+      if (subEl) subEl.textContent = cfg.subtitle;
+      if (garlandEl) garlandEl.style.display = cfg.showLights ? 'flex' : 'none';
     }
 
-    function saveAdminSeasonalConfig() {
-      const modeEl = document.getElementById('adminSeasonalMode');
-      const dateEl = document.getElementById('adminSeasonalDate');
-      const badgeEl = document.getElementById('adminSeasonalActiveBadge');
-      const fb = document.getElementById('adminSeasonalFeedback');
-
-      const mode = modeEl.value;
-      const dateVal = dateEl.value;
-
-      localStorage.setItem('efk_seasonal_mode', mode);
-      if (dateVal) {
-        localStorage.setItem('efk_seasonal_date', dateVal);
-      }
-
-      if (badgeEl) {
-        badgeEl.textContent = mode === 'auto' ? 'Modo Automático' : `Tema Fixo: ${modeEl.options[modeEl.selectedIndex].text}`;
-      }
-      if (fb) {
-        fb.textContent = '✅ Configuração sazonal salva! Atualize a aba da vitrine para visualizar.';
-      }
-    }
+    // Reavalia automaticamente a cada 30 segundos caso ocorra virada de horário com a loja aberta
+    setInterval(initSeasonalBanner, 30000);    }
 
     function resetAdminSeasonalConfig() {
       localStorage.setItem('efk_seasonal_mode', 'auto');
       localStorage.removeItem('efk_seasonal_date');
+      localStorage.removeItem('efk_seasonal_time');
       initAdminSeasonalControls();
       const fb = document.getElementById('adminSeasonalFeedback');
       if (fb) {
-        fb.textContent = '✅ Restaurado para detecção automática pela data atual.';
+        fb.textContent = '✅ Restaurado para data e hora atuais em tempo real.';
       }
     }
 
