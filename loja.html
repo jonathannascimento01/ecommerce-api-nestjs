@@ -1580,7 +1580,6 @@
         </label>
 
         <button type="submit" class="checkout-btn" style="margin-top: 12px;">Salvar Cadastro e Entrar</button>
-
         <label class="field-label" for="regFullName">Nome e Sobrenome *</label>
         <input type="text" id="regFullName" class="customer-input" placeholder="Ex: Maria Silva" required />
 
@@ -2586,7 +2585,8 @@
         : '';
       const cardNote = cardNoteSnapshot ? ` | Cartao: "${cardNoteSnapshot}"` : '';
       const paymentNote = ` | Pagamento: ${paymentLabel}`;
-      const fullDeliveryAddress = `${baseAddress}${paymentNote}${giftNote}${cardNote}`;
+      const optInNote = loggedCustomer.marketingOptIn === false ? ' | Ofertas: Nao' : ' | Ofertas: Sim';
+      const fullDeliveryAddress = `${baseAddress}${paymentNote}${giftNote}${cardNote}${optInNote}`;
 
       try {
         const res = await fetch(`${API_BASE_URL}/products/checkout`, {
