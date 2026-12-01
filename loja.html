@@ -1415,25 +1415,13 @@
   <main class="main-container">
     <!-- ZONA 1 SAZONAL DINÂMICA -->
     <section class="featured-kits-section" id="seasonalBannerSection">
-      <div class="xmas-lights-garland" id="seasonalGarland" aria-hidden="true">
-        <span class="xmas-bulb gold"></span>
-        <span class="xmas-bulb red"></span>
-        <span class="xmas-bulb green"></span>
-        <span class="xmas-bulb warm"></span>
-        <span class="xmas-bulb gold"></span>
-        <span class="xmas-bulb red"></span>
-        <span class="xmas-bulb green"></span>
-        <span class="xmas-bulb warm"></span>
-        <span class="xmas-bulb gold"></span>
-        <span class="xmas-bulb red"></span>
-        <span class="xmas-bulb green"></span>
-        <span class="xmas-bulb warm"></span>
-        <span class="xmas-bulb gold"></span>
-        <span class="xmas-bulb red"></span>
-        <span class="xmas-bulb green"></span>
-        <span class="xmas-bulb warm"></span>
-        <span class="xmas-bulb gold"></span>
-        <span class="xmas-bulb red"></span>
+      <div class="featured-kits-header">
+        <div class="xmas-title-wrap">
+          <span class="xmas-ornament-icon" id="seasonalIconLeft" aria-hidden="true">🎄</span>
+          <h2 id="seasonalBannerTitle">Especial de Natal • Kits &amp; Presentes</h2>
+          <span class="xmas-ornament-icon alt" id="seasonalIconRight" aria-hidden="true">✨</span>
+        </div>
+        <span class="featured-kits-subtitle" id="seasonalBannerSubtitle">🎁 Kits Natalinos de diversas marcas ❄️</span>
       </div>
 
       <div class="featured-kits-header">
@@ -1794,77 +1782,113 @@
   </div>
 
   <script>
-    const API_BASE_URL = window.location.protocol === 'file:' ? 'http://127.0.0.1:4000' : window.location.origin;
-    const PRODUCTS_API_URL = `${API_BASE_URL}/products`;
-    const STORE_WHATSAPP_NUMBER_1 = '5511995449855';
-    const STORE_WHATSAPP_NUMBER_2 = '5581997422792';
-    const CUSTOMER_STORAGE_KEY = 'kezam_logged_customer';
-    const CUSTOMER_PROFILES_DB_KEY = 'kezam_customers_profiles';
-
-    let allProducts = [];
-    let cart = [];
-    let selectedBrand = '';
-    let selectedSubcategory = '';
-    let loggedCustomer = null;
-    let customKitCardNote = '';
-
-    /* Estado do Construtor de Kit */
-    let kitDraftItems = [];
-    let kitSelectedPack = 'none';
-    let kitCategoryFilter = '';
-
-    const PACK_PRICES = {
-      none: { price: 0, label: 'Sem embalagem adicional' },
-      sacola_p: { price: 6.90, label: 'Sacola de Presente P com Laço (1 unidade)' },
-      sacola_m: { price: 9.90, label: 'Sacola de Presente M com Laço (1 unidade)' },
-      sacola_g: { price: 12.90, label: 'Sacola de Presente G com Laço' },
-      caixa_premium: { price: 13.90, label: 'Caixa Especial de Presente Premium' },
+    const SEASONAL_THEMES = {
+      natal: {
+        cssClass: '',
+        iconLeft: '🎄',
+        iconRight: '✨',
+        title: 'Especial de Natal • Kits & Presentes',
+        subtitle: '🎁 Kits Natalinos de diversas marcas ❄️',
+        showLights: true,
+      },
+      reveillon: {
+        cssClass: 'theme-reveillon',
+        iconLeft: '🥂',
+        iconRight: '🎆',
+        title: 'Brilho de Ano Novo & Verão • Kits',
+        subtitle: '✨ Fragrâncias e cuidados para começar o ano radiante',
+        showLights: true,
+      },
+      maes: {
+        cssClass: 'theme-maes',
+        iconLeft: '💐',
+        iconRight: '💖',
+        title: 'Especial Dia das Mães • Presentes Inesquecíveis',
+        subtitle: '🌸 Kits exclusivos Natura, Boticário, Avon e Eudora',
+        showLights: false,
+      },
+      namorados: {
+        cssClass: 'theme-namorados',
+        iconLeft: '❤️',
+        iconRight: '💌',
+        title: 'Especial Dia dos Namorados • Kits & Perfumes',
+        subtitle: '🌹 Surpreenda quem você ama com presentes marcantes',
+        showLights: false,
+      },
+      pais: {
+        cssClass: 'theme-pais',
+        iconLeft: '👔',
+        iconRight: '⭐',
+        title: 'Especial Dia dos Pais • Perfumaria & Cuidados',
+        subtitle: '🎁 Kits masculinos selecionados a pronta entrega',
+        showLights: false,
+      },
+      blackfriday: {
+        cssClass: 'theme-blackfriday',
+        iconLeft: '🔥',
+        iconRight: '⚡',
+        title: 'Ofertas Especiais • Kits com Preço Imperdível',
+        subtitle: '🏷️ Aproveite antes que acabe o estoque',
+        showLights: true,
+      },
+      padrao: {
+        cssClass: 'theme-padrao',
+        iconLeft: '🎁',
+        iconRight: '✨',
+        title: 'Kits & Presentes em Destaque',
+        subtitle: '🎀 Presentes prontos para encantar em qualquer ocasião',
+        showLights: false,
+      },
     };
 
-    const CATEGORIAS_BLOCOS = [
-      { id: 'cat-perfume', titulo: 'Perfume' },
-      { id: 'cat-hidratante', titulo: 'Hidratante' },
-      { id: 'cat-cabelo', titulo: 'Cabelo' },
-      { id: 'cat-maquiagem', titulo: 'Maquiagem' },
-      { id: 'cat-limpeza', titulo: 'Limpeza' },
-      { id: 'cat-outros', titulo: 'Outros Cuidados' },
-    ];
+    function detectSeasonFromDate(dateObj) {
+      const month = dateObj.getMonth() + 1;
+      const day = dateObj.getDate();
 
-    function normalizeText(str) {
-      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+      if ((month === 11 && day >= 28) || (month === 12 && day <= 25)) return 'natal';
+      if ((month === 12 && day >= 26) || (month === 1 && day <= 20)) return 'reveillon';
+      if (month === 5 && day <= 15) return 'maes';
+      if (month === 6 && day <= 13) return 'namorados';
+      if (month === 8 && day <= 15) return 'pais';
+      if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
+      return 'padrao';
     }
 
-    function detectProductCategory(product) {
-      const rawName = normalizeText(product.product_name);
-      const cleanName = rawName.replace(/^\d+\s*/, '');
-      const catDb = normalizeText(product.tbl_categories?.category_name);
+    function initSeasonalBanner() {
+      const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
+      const savedDate = localStorage.getItem('efk_seasonal_date') || '';
+      let themeKey = savedMode;
 
-      const makeKeywords = ['batom', 'gloss', 'maquiagem', 'base', 'rimel', 'mascara de cilios', 'blush', 'po compacto', 'sombra', 'lapis', 'delineador', 'corretivo', 'iluminador', 'esmalte'];
-      if (makeKeywords.some(k => cleanName.includes(k)) || catDb === 'maquiagem') {
-        return 'Maquiagem';
+      if (savedMode === 'auto' || !SEASONAL_THEMES[savedMode]) {
+        const refDate = savedDate ? new Date(`${savedDate}T12:00:00`) : new Date();
+        themeKey = detectSeasonFromDate(refDate);
       }
 
-      const bodyKeywords = ['hidratante', 'locao', 'creme corporal', 'creme para maos', 'creme para os pes', 'des hid', 'desodorante hidratante', 'oleo corporal', 'oleo trifasico', 'nativa spa', 'tododia'];
-      if (bodyKeywords.some(k => cleanName.includes(k)) || catDb === 'hidratante') {
-        return 'Hidratante';
-      }
+      const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.natal;
+      const section = document.getElementById('seasonalBannerSection');
+      if (!section) return;
 
-      const hairKeywords = ['cabelo', 'shampoo', 'condicionador', 'mascara capilar', 'capilar', 'creme para pentear', 'reparador', 'leave-in', 'tonico capilar', 'siage'];
-      if (hairKeywords.some(k => cleanName.includes(k)) || catDb === 'cabelo') {
-        return 'Cabelo';
-      }
+      section.className = `featured-kits-section ${cfg.cssClass}`.trim();
+      const iconL = document.getElementById('seasonalIconLeft');
+      const iconR = document.getElementById('seasonalIconRight');
+      const titleEl = document.getElementById('seasonalBannerTitle');
+      const subEl = document.getElementById('seasonalBannerSubtitle');
+      const garlandEl = document.getElementById('seasonalGarland');
 
-      const cleanKeywords = ['limpeza', 'sabonete', 'esfoliante', 'gel de limpeza', 'demaquilante', 'agua micelar', 'espuma de limpeza', 'desodorante roll', 'antitranspirante'];
-      if (cleanKeywords.some(k => cleanName.includes(k)) || catDb === 'limpeza') {
-        return 'Limpeza';
-      }
+      if (iconL) iconL.textContent = cfg.iconLeft;
+      if (iconR) iconR.textContent = cfg.iconRight;
+      if (titleEl) titleEl.textContent = cfg.title;
+      if (subEl) subEl.textContent = cfg.subtitle;
+      if (garlandEl) garlandEl.style.display = cfg.showLights ? 'flex' : 'none';
+    }
 
-      const perfumeKeywords = ['perfume', 'colonia', 'parfum', 'deo parfum', 'desodorante colonia', 'body splash', 'splash', 'edp', 'edt', 'essencial', 'audaz', 'aura', 'kaiak', 'malbec', 'lily', 'floratta', 'egeo', 'luna', 'ilia', 'kriska', 'biografia', 'far away', 'glamour', 'coffee', 'quasar'];
-      if (perfumeKeywords.some(k => cleanName.includes(k)) || catDb === 'perfume' || catDb === 'perfumaria') {
-        return 'Perfume';
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
       }
-
-      return 'Outros Cuidados';
+      return arr;
     }
 
     function getProductBrand(product) {
@@ -2603,148 +2627,90 @@
         : '';
 
       const cardNoteHTML = customKitCardNote
-        ? `<div style="background: rgba(212, 241, 228, 0.45); padding: 8px 10px; border-radius: 8px; margin-top: 6px; font-size: 12px; color: var(--boti-forest);">
-             💌 <strong>Cartão do Kit:</strong> "${customKitCardNote}"
-           </div>`
+        ? `
+          <div style="background: #f0fdf4; border: 1px dashed #007A4D; border-radius: 10px; padding: 10px; margin-top: 8px; font-size: 12px; color: #13382C;">
+            💌 <strong>Cartão Presente:</strong> "${customKitCardNote}"
+          </div>
+        `
         : '';
 
       container.innerHTML = itemsHTML + giftSummaryHTML + cardNoteHTML;
     }
 
-    function buildOrderWhatsAppUrl(targetNumber, orderNumber, customer, deliveryAddress, itemsList, gift, cardNote, paymentLabel, finalTotal) {
-      const itemsText = itemsList
-        .map(item => `- ${item.quantity}x ${item.product_name} (SKU: ${item.sku}) - ${(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`)
-        .join('\n');
-
-      const lines = [
-        `Ola, EFK Perfumaria e Cosmetico! Acabei de realizar um pedido na loja online.`,
-        ``,
-        `*Pedido:* #${orderNumber}`,
-        `*Cliente:* ${customer.fullName}`,
-        `*WhatsApp:* ${customer.phone}`,
-        `*Entrega:* ${deliveryAddress}`,
-        `*Pagamento:* ${paymentLabel}`,
-        ``,
-        `*Itens do Pedido:*`,
-        itemsText,
-      ];
-
-      if (gift && gift.price > 0) {
-        lines.push(`- Embalagem: ${gift.label} (+${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`);
-      }
-      if (cardNote) {
-        lines.push(`- Mensagem do Cartao: "${cardNote}"`);
+    async function checkoutWhatsApp() {
+      if (cart.length === 0) {
+        alert('Sua sacola está vazia!');
+        return;
       }
 
-      lines.push('');
-      lines.push(`*Total:* ${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`);
-
-      return `https://wa.me/${targetNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
-    }
-
-    async function checkout() {
-      if (!loggedCustomer || !loggedCustomer.fullName || !loggedCustomer.phone || !loggedCustomer.address) {
-        alert('Você precisa fazer o seu cadastro antes de finalizar o pedido.');
+      if (!loggedCustomer || !loggedCustomer.fullName) {
         openAuthModal();
         return;
       }
 
-      if (cart.length === 0) {
-        alert('Adicione pelo menos um produto à sua sacola!');
-        return;
-      }
-
-      const btn = document.getElementById('checkoutBtn');
-      btn.disabled = true;
-      btn.textContent = 'Enviando pedido...';
-
       const gift = getSelectedGiftWrap();
       const paymentLabel = getSelectedPaymentLabel();
-      const productsSubtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const notes = document.getElementById('orderNotes')?.value.trim() || '';
+      const productsSubtotal = cart.reduce((acc, item) => acc + item.price * item.quantity, 0);
       const finalTotal = productsSubtotal + gift.price;
-      const itemsSnapshot = [...cart];
-      const cardNoteSnapshot = customKitCardNote;
 
-      const baseAddress = `${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` - ${loggedCustomer.complement}` : ''}${loggedCustomer.cep ? ` (CEP: ${loggedCustomer.cep})` : ''}`;
+      const itemsText = cart
+        .map(item => `• ${item.quantity}x ${item.product_name} (SKU: ${item.sku}) - ${(item.price * item.quantity).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`)
+        .join('\n');
 
-      const giftNote = gift.price > 0
-        ? ` | Embalagem: ${gift.label} (+${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
+      const giftLine = gift.price > 0
+        ? `\n🎁 *Embalagem:* ${gift.label} (${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
         : '';
-      const cardNote = cardNoteSnapshot ? ` | Cartao: "${cardNoteSnapshot}"` : '';
-      const paymentNote = ` | Pagamento: ${paymentLabel}`;
-      const optInNote = loggedCustomer.marketingOptIn === false ? ' | Ofertas: Nao' : ' | Ofertas: Sim';
-      const fullDeliveryAddress = `${baseAddress}${paymentNote}${giftNote}${cardNote}${optInNote}`;
+
+      const cardLine = customKitCardNote
+        ? `\n💌 *Mensagem do Cartão:* "${customKitCardNote}"`
+        : '';
+
+      const notesLine = notes ? `\n📝 *Observações:* ${notes}` : '';
+
+      const message =
+        `Olá, *EFK Perfumaria e Cosmético*! Gostaria de finalizar meu pedido:\n\n` +
+        `👤 *Cliente:* ${loggedCustomer.fullName}\n` +
+        `📱 *WhatsApp:* ${loggedCustomer.phone}\n` +
+        `📧 *E-mail:* ${loggedCustomer.email}\n` +
+        `📍 *Entrega:* ${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` (${loggedCustomer.complement})` : ''} - CEP: ${loggedCustomer.cep}\n\n` +
+        `🛍️ *Itens do Pedido:*\n${itemsText}${giftLine}${cardLine}\n\n` +
+        `💳 *Pagamento:* ${paymentLabel}\n` +
+        `💰 *Total:* *${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}*${notesLine}`;
 
       try {
-        const res = await fetch(`${API_BASE_URL}/products/checkout`, {
+        await fetch(ORDERS_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            customerEmail: loggedCustomer.email || '',
-            customerName: loggedCustomer.fullName,
-            customerPhone: loggedCustomer.phone,
-            customerAddress: fullDeliveryAddress,
-            paymentMethod: paymentLabel,
-            giftOption: gift.price > 0 ? { label: gift.label, price: gift.price } : null,
-            cardMessage: cardNoteSnapshot || null,
-            items: itemsSnapshot,
+            customer_name: loggedCustomer.fullName,
+            customer_email: loggedCustomer.email,
+            customer_phone: loggedCustomer.phone,
+            shipping_address: `${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''} - CEP: ${loggedCustomer.cep}`,
+            payment_method: paymentLabel,
+            gift_wrap: gift.label,
+            gift_message: customKitCardNote,
+            notes,
+            total_amount: finalTotal,
+            items: cart.map(i => ({
+              product_id: i.product_id,
+              sku: i.sku,
+              product_name: i.product_name,
+              quantity: i.quantity,
+              unit_price: i.price,
+            })),
           }),
         });
-        const result = await res.json();
-        if (result.success) {
-          const waUrl1 = buildOrderWhatsAppUrl(
-            STORE_WHATSAPP_NUMBER_1,
-            result.orderNumber,
-            loggedCustomer,
-            baseAddress,
-            itemsSnapshot,
-            gift,
-            cardNoteSnapshot,
-            paymentLabel,
-            finalTotal
-          );
-          const waUrl2 = buildOrderWhatsAppUrl(
-            STORE_WHATSAPP_NUMBER_2,
-            result.orderNumber,
-            loggedCustomer,
-            baseAddress,
-            itemsSnapshot,
-            gift,
-            cardNoteSnapshot,
-            paymentLabel,
-            finalTotal
-          );
-
-          cart = [];
-          customKitCardNote = '';
-          document.getElementById('giftOptionSelect').value = 'none';
-          document.getElementById('paymentMethodSelect').value = 'PIX';
-         initCustomerSession();
-    initSeasonalBanner();
-    updateCartUI();
-    loadProducts();
-
-          const waBtn1 = document.getElementById('confirmWhatsAppLink1');
-          const waBtn2 = document.getElementById('confirmWhatsAppLink2');
-          if (waBtn1) waBtn1.href = waUrl1;
-          if (waBtn2) waBtn2.href = waUrl2;
-
-          document.getElementById('confirmMessage').textContent = `Olá, ${loggedCustomer.fullName}! O pedido #${result.orderNumber} (${paymentLabel}) foi registrado com sucesso. Clique abaixo para enviar o resumo direto para o nosso WhatsApp!`;
-          document.getElementById('confirmModal').classList.add('open');
-        } else {
-          alert(`Erro: ${result.message}`);
-        }
-      } catch (err) {
-        alert('Erro ao comunicar com o servidor para finalizar o pedido.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Finalizar Pedido via WhatsApp';
+      } catch (e) {
+        console.warn('Pedido encaminhado ao WhatsApp sem registro prévio na API:', e);
       }
+
+      const whatsappUrl = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
     }
 
     initCustomerSession();
+    initSeasonalBanner();
     updateCartUI();
     loadProducts();
   </script>
-</body>
-</html>
