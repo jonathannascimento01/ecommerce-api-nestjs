@@ -396,31 +396,25 @@
       box-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
     }
 
-    .marquee-wrapper { overflow: hidden; width: 100%; padding: 6px 0 8px; position: relative; }
-    .marquee-track { display: flex; gap: 20px; width: max-content; animation: esteiraDireitaEsquerda 32s linear infinite; }
-    .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
-    .marquee-track .card {
-      width: 245px;
-      flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1.5px solid #ffd700;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+   .marquee-track {
+      display: flex;
+      gap: 18px;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
     }
-    .marquee-track .card:hover {
-      border-color: #ff3b5c;
-      box-shadow: 0 12px 26px rgba(255, 215, 0, 0.35);
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
     }
-    .marquee-track .card .brand-label {
-      color: #9e1b2c;
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
     }
-    .marquee-track .card .add-circle-btn {
-      background: linear-gradient(135deg, #9e1b2c, #0b3b2c);
-      border: 1px solid #ffd700;
-    }
-    @keyframes esteiraDireitaEsquerda {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-50%); }
-    }
+    
     .marquee-empty {
       border: 1.5px dashed rgba(255, 215, 0, 0.72);
       border-radius: 18px;
