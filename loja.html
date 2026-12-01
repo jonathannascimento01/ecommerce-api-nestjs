@@ -2032,173 +2032,31 @@
     function renderVitrineEstruturada() {
       const searchTerm = normalizeText(document.getElementById('searchInput')?.value || '');
 
-      const SEASONAL_THEMES = {
-      natal: {
-        cssClass: '',
-        iconLeft: '🎄',
-        iconRight: '✨',
-        title: 'Especial de Natal • Kits & Presentes',
-        subtitle: '🎁 Kits Natalinos de diversas marcas ❄️',
-        showLights: true,
-      },
-      reveillon: {
-        cssClass: 'theme-reveillon',
-        iconLeft: '🥂',
-        iconRight: '🎆',
-        title: 'Brilho de Ano Novo & Verão • Kits',
-        subtitle: '✨ Fragrâncias e cuidados para começar o ano radiante',
-        showLights: true,
-      },
-      maes: {
-        cssClass: 'theme-maes',
-        iconLeft: '💐',
-        iconRight: '💖',
-        title: 'Especial Dia das Mães • Presentes Inesquecíveis',
-        subtitle: '🌸 Kits exclusivos Natura, Boticário, Avon e Eudora',
-        showLights: false,
-      },
-      namorados: {
-        cssClass: 'theme-namorados',
-        iconLeft: '❤️',
-        iconRight: '💌',
-        title: 'Especial Dia dos Namorados • Kits & Perfumes',
-        subtitle: '🌹 Surpreenda quem você ama com presentes marcantes',
-        showLights: false,
-      },
-      pais: {
-        cssClass: 'theme-pais',
-        iconLeft: '👔',
-        iconRight: '⭐',
-        title: 'Especial Dia dos Pais • Perfumaria & Cuidados',
-        subtitle: '🎁 Kits masculinos selecionados a pronta entrega',
-        showLights: false,
-      },
-      blackfriday: {
-        cssClass: 'theme-blackfriday',
-        iconLeft: '🔥',
-        iconRight: '⚡',
-        title: 'Ofertas Especiais • Kits com Preço Imperdível',
-        subtitle: '🏷️ Aproveite antes que acabe o estoque',
-        showLights: true,
-      },
-      padrao: {
-        cssClass: 'theme-padrao',
-        iconLeft: '🎁',
-        iconRight: '✨',
-        title: 'Kits & Presentes em Destaque',
-        subtitle: '🎀 Presentes prontos para encantar em qualquer ocasião',
-        showLights: false,
-      },
-    };
-
-    function detectSeasonFromDate(dateObj) {
-      const month = dateObj.getMonth() + 1; // 1 a 12
-      const day = dateObj.getDate();
-
-      if ((month === 11 && day >= 28) || (month === 12 && day <= 25)) return 'natal';
-      if ((month === 12 && day >= 26) || (month === 1 && day <= 20)) return 'reveillon';
-      if (month === 5 && day <= 15) return 'maes';
-      if (month === 6 && day <= 13) return 'namorados';
-      if (month === 8 && day <= 15) return 'pais';
-      if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
-      return 'padrao';
-    }
-
-    function renderSeasonalBanner(themeKey, dateLabelText) {
-      const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.natal;
-      const section = document.getElementById('seasonalBannerSection');
-      if (!section) return;
-
-      section.className = `featured-kits-section ${cfg.cssClass}`.trim();
-      document.getElementById('seasonalIconLeft').textContent = cfg.iconLeft;
-      document.getElementById('seasonalIconRight').textContent = cfg.iconRight;
-      document.getElementById('seasonalBannerTitle').textContent = cfg.title;
-      document.getElementById('seasonalBannerSubtitle').textContent = cfg.subtitle;
-      document.getElementById('seasonalGarland').style.display = cfg.showLights ? 'flex' : 'none';
-      if (dateLabelText) {
-        document.getElementById('seasonalDateBadge').textContent = dateLabelText;
-      }
-    }
-
-    function initSeasonalBanner() {
-      const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
-      const savedDate = localStorage.getItem('efk_seasonal_date') || '';
-      const selectEl = document.getElementById('seasonalThemeSelect');
-      const dateInput = document.getElementById('seasonalTargetDate');
-
-      if (selectEl) selectEl.value = savedMode;
-
-      if (savedMode !== 'auto' && SEASONAL_THEMES[savedMode]) {
-        renderSeasonalBanner(savedMode, 'Manual');
-        return;
-      }
-
-      const refDate = savedDate ? new Date(`${savedDate}T12:00:00`) : new Date();
-      if (dateInput) {
-        dateInput.value = refDate.toISOString().split('T')[0];
-      }
-      const detected = detectSeasonFromDate(refDate);
-      const formattedDate = refDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
-      renderSeasonalBanner(detected, formattedDate);
-    }
-
-    function toggleSeasonalPopover() {
-      document.getElementById('seasonalPopover')?.classList.toggle('open');
-    }
-
-    function applyManualSeasonalTheme(mode) {
-      localStorage.setItem('efk_seasonal_mode', mode);
-      initSeasonalBanner();
-      renderVitrineEstruturada();
-    }
-
-    function applyDateBasedSeason(isoDateStr) {
-      if (!isoDateStr) return;
-      localStorage.setItem('efk_seasonal_mode', 'auto');
-      localStorage.setItem('efk_seasonal_date', isoDateStr);
-      const selectEl = document.getElementById('seasonalThemeSelect');
-      if (selectEl) selectEl.value = 'auto';
-      initSeasonalBanner();
-      renderVitrineEstruturada();
-    }
-
-    function resetSeasonalToToday() {
-      localStorage.removeItem('efk_seasonal_date');
-      localStorage.setItem('efk_seasonal_mode', 'auto');
-      initSeasonalBanner();
-      renderVitrineEstruturada();
-    }
-
-    function shuffleArray(array) {
+      const kitsContainer = document.getElementById('kitsMarqueeContainer');
       const rawKits = allProducts.filter(p => {
         const text = normalizeText(`${p.product_name || ''} ${p.tbl_categories?.category_name || ''}`);
-        return text.includes('kit');
+        return text.includes('KIT');
       });
       const kits = shuffleArray(rawKits);
-    }
-
-    function reshuffleKitsNow() {
-      renderVitrineEstruturada();
-    }
 
       if (kits.length === 0) {
         kitsContainer.innerHTML = `
           <div class="marquee-empty">
-            🎄 Vitrine Sazonal reservada para <strong>Kits &amp; Presentes de Natal</strong> em destaque! 🎁
+            🎄 Vitrine Sazonal reservada para <strong>Kits &amp; Presentes</strong> em destaque! 🎁
           </div>`;
       } else {
         const loopItems = kits.length >= 4 ? [...kits, ...kits] : [...kits, ...kits, ...kits, ...kits];
         kitsContainer.innerHTML = `<div class="marquee-track">${loopItems.map(p => buildProductCardHTML(p)).join('')}</div>`;
       }
 
-      const statusBar = document.getElementById('filterStatusBar');
-      const statusText = document.getElementById('filterStatusText');
+      const statusBar = document.getElementById('activeFilterStatus');
+      const statusText = document.getElementById('activeFilterText');
       if (selectedBrand || selectedSubcategory || searchTerm) {
         const parts = [];
         if (selectedBrand) parts.push(`Marca: ${selectedBrand}`);
         if (selectedSubcategory) parts.push(`Categoria: ${selectedSubcategory}`);
         if (searchTerm) parts.push(`Busca: "${searchTerm}"`);
-        statusText.textContent = `Filtro ativo — ${parts.join(' | ')}`;
+        statusText.textContent = `Filtro ativo – ${parts.join(' | ')}`;
         statusBar.classList.add('visible');
       } else {
         statusBar.classList.remove('visible');
