@@ -1276,6 +1276,45 @@
       .brands-showcase { grid-template-columns: 1fr; }
       .kit-packaging-grid { grid-template-columns: 1fr; }
     }
+    /* TRANSIÇÃO SUAVE E EFEITOS ROTATIVOS DE NATAL (A CADA 1 MINUTO) */
+    .featured-kits-section {
+      transition: background 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+    }
+    .featured-kits-section.natal-fx-snow {
+      background: linear-gradient(135deg, #091e3a 0%, #163a5f 48%, #1d4e89 85%, #0f294a 100%);
+      border-color: #bae6fd;
+      box-shadow: 0 14px 38px rgba(14, 116, 144, 0.35), 0 0 26px rgba(186, 230, 253, 0.32);
+    }
+    .featured-kits-section.natal-fx-gold {
+      background: linear-gradient(135deg, #1c1406 0%, #3d2b0b 45%, #785312 85%, #926616 100%);
+      border-color: #fde047;
+      box-shadow: 0 14px 38px rgba(161, 98, 7, 0.38), 0 0 30px rgba(253, 224, 71, 0.36);
+    }
+    .featured-kits-section.natal-fx-ruby {
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 45%, #b91c1c 85%, #991b1b 100%);
+      border-color: #ffd700;
+      box-shadow: 0 14px 38px rgba(185, 28, 28, 0.38), 0 0 28px rgba(255, 215, 0, 0.34);
+    }
+    .natal-particles-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .natal-particle {
+      position: absolute;
+      top: -24px;
+      font-size: 15px;
+      opacity: 0.85;
+      animation: natalFall linear infinite;
+    }
+    @keyframes natalFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(340px) rotate(360deg); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -1383,6 +1422,7 @@
     <!-- ZONA 1 SAZONAL DINÂMICA -->
     <section class="featured-kits-section" id="seasonalBannerSection">
       <div class="xmas-lights-garland" id="seasonalGarland" aria-hidden="true">
+        <div class="natal-particles-layer" id="natalParticlesLayer" aria-hidden="true"></div>
         <span class="xmas-bulb gold"></span>
         <span class="xmas-bulb red"></span>
         <span class="xmas-bulb green"></span>
@@ -1843,33 +1883,76 @@
       return 'padrao';
     }
 
+    const NATAL_STYLES_CYCLE = [
+      { fxClass: '', iconLeft: '🎄', iconRight: '✨', title: 'Especial de Natal • Kits & Presentes', subtitle: '🎁 Kits Natalinos de diversas marcas ❄️', particleChar: '' },
+      { fxClass: 'natal-fx-snow', iconLeft: '❄️', iconRight: '⛄', title: 'Noite Mágica de Natal • Kits & Presentes', subtitle: '❄️ Presentes encantadores com entrega rápida 🎁', particleChar: '❄️' },
+      { fxClass: 'natal-fx-gold', iconLeft: '🌟', iconRight: '🔔', title: 'Natal Dourado EFK • Kits Exclusivos', subtitle: '✨ Perfumaria e cuidados para brilhar nas festas 🥂', particleChar: '✨' },
+      { fxClass: 'natal-fx-ruby', iconLeft: '🎅', iconRight: '🎁', title: 'Fábrica de Presentes • Especial de Natal', subtitle: '🎄 Escolha seu kit pronto ou monte o seu agora 🎀', particleChar: '⭐' },
+    ];
+
+    let natalEffectIndex = 0;
+
+    function renderNatalParticles(charSymbol) {
+      const layer = document.getElementById('natalParticlesLayer');
+      if (!layer) return;
+      if (!charSymbol) {
+        layer.innerHTML = '';
+        return;
+      }
+      layer.innerHTML = Array.from({ length: 16 }, (_, idx) => {
+        const leftPct = Math.round((idx / 16) * 96 + 2);
+        const duration = (4.5 + (idx % 5) * 1.1).toFixed(1);
+        const delay = ((idx % 6) * 0.7).toFixed(1);
+        const size = 12 + (idx % 4) * 3;
+        return '<span class="natal-particle" style="left:' + leftPct + '%; font-size:' + size + 'px; animation-duration:' + duration + 's; animation-delay:' + delay + 's;">' + charSymbol + '</span>';
+      }).join('');
+    }
+
     function initSeasonalBanner() {
       const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
       const savedDate = localStorage.getItem('efk_seasonal_date') || '';
+      const savedTime = localStorage.getItem('efk_seasonal_time') || '00:00';
       let themeKey = savedMode;
 
       if (savedMode === 'auto' || !SEASONAL_THEMES[savedMode]) {
-        const refDate = savedDate ? new Date(`${savedDate}T12:00:00`) : new Date();
+        const refDate = savedDate ? new Date(savedDate + 'T' + savedTime + ':00') : new Date();
         themeKey = detectSeasonFromDate(refDate);
       }
 
-      const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.natal;
       const section = document.getElementById('seasonalBannerSection');
       if (!section) return;
 
-      section.className = `featured-kits-section ${cfg.cssClass}`.trim();
       const iconL = document.getElementById('seasonalIconLeft');
       const iconR = document.getElementById('seasonalIconRight');
       const titleEl = document.getElementById('seasonalBannerTitle');
       const subEl = document.getElementById('seasonalBannerSubtitle');
       const garlandEl = document.getElementById('seasonalGarland');
 
-      if (iconL) iconL.textContent = cfg.iconLeft;
-      if (iconR) iconR.textContent = cfg.iconRight;
-      if (titleEl) titleEl.textContent = cfg.title;
-      if (subEl) subEl.textContent = cfg.subtitle;
-      if (garlandEl) garlandEl.style.display = cfg.showLights ? 'flex' : 'none';
+      if (themeKey === 'natal') {
+        const fx = NATAL_STYLES_CYCLE[natalEffectIndex % NATAL_STYLES_CYCLE.length];
+        section.className = ('featured-kits-section ' + fx.fxClass).trim();
+        if (iconL) iconL.textContent = fx.iconLeft;
+        if (iconR) iconR.textContent = fx.iconRight;
+        if (titleEl) titleEl.textContent = fx.title;
+        if (subEl) subEl.textContent = fx.subtitle;
+        if (garlandEl) garlandEl.style.display = 'flex';
+        renderNatalParticles(fx.particleChar);
+      } else {
+        const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.padrao;
+        section.className = ('featured-kits-section ' + cfg.cssClass).trim();
+        if (iconL) iconL.textContent = cfg.iconLeft;
+        if (iconR) iconR.textContent = cfg.iconRight;
+        if (titleEl) titleEl.textContent = cfg.title;
+        if (subEl) subEl.textContent = cfg.subtitle;
+        if (garlandEl) garlandEl.style.display = cfg.showLights ? 'flex' : 'none';
+        renderNatalParticles('');
+      }
     }
+
+    setInterval(() => {
+      natalEffectIndex = (natalEffectIndex + 1) % NATAL_STYLES_CYCLE.length;
+      initSeasonalBanner();
+    }, 60000);
 
     function shuffleArray(array) {
       const arr = [...array];
