@@ -14,7 +14,7 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   });
 
-  const port = process.env.PORT || 4000;
+  const port = Number(process.env.PORT) || 4000;
   await app.listen(port, '0.0.0.0');
   console.log(`Servidor EFK rodando na porta ${port}`);
 }
