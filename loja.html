@@ -221,30 +221,47 @@
 
     .main-container { max-width: 1260px; margin: 0 auto; padding: 34px 24px 64px; }
 
-    /* VARIAÇÕES DE TEMAS SAZONAIS */
+        /* TEMAS SAZONAIS COM IDENTIDADE VISUAL COMPLETA */
+    .featured-kits-section {
+      transition: background 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+    }
     .featured-kits-section.theme-reveillon {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #78350f 85%, #b45309 100%);
-      border-color: #fde047;
+      background: linear-gradient(135deg, #0b132b 0%, #1c2541 45%, #78350f 85%, #b45309 100%) !important;
+      border: 2px solid #fde047 !important;
+      box-shadow: 0 14px 38px rgba(180, 83, 9, 0.38), 0 0 28px rgba(253, 224, 71, 0.35) !important;
     }
     .featured-kits-section.theme-maes {
-      background: linear-gradient(135deg, #500724 0%, #831843 45%, #be185d 82%, #db2777 100%);
-      border-color: #fbcfe8;
+      background: linear-gradient(135deg, #500724 0%, #831843 45%, #be185d 82%, #db2777 100%) !important;
+      border: 2px solid #fbcfe8 !important;
+      box-shadow: 0 14px 38px rgba(190, 24, 93, 0.38), 0 0 26px rgba(251, 207, 232, 0.35) !important;
     }
     .featured-kits-section.theme-namorados {
-      background: linear-gradient(135deg, #450a0a 0%, #881337 45%, #e11d48 85%, #fb7185 100%);
-      border-color: #fecdd3;
+      background: linear-gradient(135deg, #450a0a 0%, #881337 45%, #e11d48 85%, #fb7185 100%) !important;
+      border: 2px solid #fecdd3 !important;
+      box-shadow: 0 14px 38px rgba(225, 29, 72, 0.40), 0 0 28px rgba(254, 205, 211, 0.36) !important;
     }
     .featured-kits-section.theme-pais {
-      background: linear-gradient(135deg, #0c2340 0%, #1e3a8a 45%, #0f766e 85%, #115e59 100%);
-      border-color: #93c5fd;
+      background: linear-gradient(135deg, #091a32 0%, #1e3a8a 45%, #0f766e 85%, #115e59 100%) !important;
+      border: 2px solid #93c5fd !important;
+      box-shadow: 0 14px 38px rgba(30, 58, 138, 0.38), 0 0 26px rgba(147, 197, 253, 0.32) !important;
     }
     .featured-kits-section.theme-blackfriday {
-      background: linear-gradient(135deg, #09090b 0%, #18181b 50%, #3f3f46 85%, #713f12 100%);
-      border-color: #facc15;
+      background: linear-gradient(135deg, #050505 0%, #121212 45%, #291d05 82%, #422e08 100%) !important;
+      border: 2px solid #facc15 !important;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55), 0 0 28px rgba(250, 204, 21, 0.42) !important;
+    }
+    .featured-kits-section.theme-blackfriday h2 {
+      color: #fde047 !important;
+      text-shadow: 0 2px 12px rgba(250, 204, 21, 0.48) !important;
+    }
+    .featured-kits-section.theme-blackfriday .featured-kits-subtitle {
+      background: rgba(250, 204, 21, 0.16) !important;
+      border-color: rgba(250, 204, 21, 0.55) !important;
+      color: #fef08a !important;
     }
     .featured-kits-section.theme-padrao {
-      background: linear-gradient(135deg, #13382C 0%, #007A4D 50%, #c2410c 90%, #E85D04 100%);
-      border-color: #FFE2CC;
+      background: linear-gradient(135deg, #13382C 0%, #007A4D 50%, #c2410c 90%, #E85D04 100%) !important;
+      border-color: #FFE2CC !important;
     }
 
     .featured-kits-section {
@@ -1810,7 +1827,6 @@
       if (text.includes('limpeza') || text.includes('sabonete') || text.includes('esfoliante') || text.includes('gel de limpeza') || text.includes('demaquilante')) return 'Limpeza';
       return 'Diversos';
     }
-
     const SEASONAL_THEMES = {
       natal: {
         cssClass: '',
@@ -1819,46 +1835,52 @@
         title: 'Especial de Natal • Kits & Presentes',
         subtitle: '🎁 Kits Natalinos de diversas marcas ❄️',
         showLights: true,
+        particles: ['❄️', '✨'],
       },
       reveillon: {
         cssClass: 'theme-reveillon',
         iconLeft: '🥂',
         iconRight: '🎆',
-        title: 'Brilho de Ano Novo & Verão • Kits',
-        subtitle: '✨ Fragrâncias e cuidados para começar o ano radiante',
+        title: 'Ano Novo & Verão • Kits & Fragrâncias',
+        subtitle: '✨ Brilhe na virada e no verão com presentes exclusivos 🎆',
         showLights: true,
+        particles: ['🎆', '✨', '🥂'],
       },
       maes: {
         cssClass: 'theme-maes',
         iconLeft: '💐',
         iconRight: '💖',
         title: 'Especial Dia das Mães • Presentes Inesquecíveis',
-        subtitle: '🌸 Kits exclusivos Natura, Boticário, Avon e Eudora',
+        subtitle: '🌸 Kits exclusivos Natura, Boticário, Avon e Eudora 💖',
         showLights: false,
+        particles: ['🌸', '💖', '🌷'],
       },
       namorados: {
         cssClass: 'theme-namorados',
         iconLeft: '❤️',
         iconRight: '💌',
         title: 'Especial Dia dos Namorados • Kits & Perfumes',
-        subtitle: '🌹 Surpreenda quem você ama com presentes marcantes',
+        subtitle: '🌹 Surpreenda quem você ama com presentes marcantes ❤️',
         showLights: false,
+        particles: ['❤️', '💖', '🌹'],
       },
       pais: {
         cssClass: 'theme-pais',
         iconLeft: '👔',
         iconRight: '⭐',
         title: 'Especial Dia dos Pais • Perfumaria & Cuidados',
-        subtitle: '🎁 Kits masculinos selecionados a pronta entrega',
+        subtitle: '🎁 Kits masculinos selecionados a pronta entrega ⭐',
         showLights: false,
+        particles: ['⭐', '✨', '👔'],
       },
       blackfriday: {
         cssClass: 'theme-blackfriday',
-        iconLeft: '🔥',
+        iconLeft: '🖤',
         iconRight: '⚡',
-        title: 'Ofertas Especiais • Kits com Preço Imperdível',
-        subtitle: '🏷️ Aproveite antes que acabe o estoque',
+        title: 'BLACK FRIDAY • Kits & Presentes',
+        subtitle: '⚡ Ofertas Exclusivas Preto & Dourado • Estoque Limitado 💛',
         showLights: true,
+        particles: ['⚡', '✨', '💛'],
       },
       padrao: {
         cssClass: 'theme-padrao',
@@ -1867,6 +1889,7 @@
         title: 'Kits & Presentes em Destaque',
         subtitle: '🎀 Presentes prontos para encantar em qualquer ocasião',
         showLights: false,
+        particles: [],
       },
     };
 
@@ -1882,41 +1905,88 @@
       if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
       return 'padrao';
     }
+
     const NATAL_STYLES_CYCLE = [
-      { fxClass: '', iconLeft: '🎄', iconRight: '✨', title: 'Especial de Natal • Kits & Presentes', subtitle: '🎁 Kits Natalinos de diversas marcas ❄️', particleChar: '' },
-      { fxClass: 'natal-fx-snow', iconLeft: '❄️', iconRight: '⛄', title: 'Noite Mágica de Natal • Kits & Presentes', subtitle: '❄️ Presentes encantadores com entrega rápida 🎁', particleChar: '❄️' },
-      { fxClass: 'natal-fx-gold', iconLeft: '🌟', iconRight: '🔔', title: 'Natal Dourado EFK • Kits Exclusivos', subtitle: '✨ Perfumaria e cuidados para brilhar nas festas 🥂', particleChar: '✨' },
-      { fxClass: 'natal-fx-ruby', iconLeft: '🎅', iconRight: '🎁', title: 'Fábrica de Presentes • Especial de Natal', subtitle: '🎄 Escolha seu kit pronto ou monte o seu agora 🎀', particleChar: '⭐' },
+      { fxClass: '', iconLeft: '🎄', iconRight: '✨', title: 'Especial de Natal • Kits & Presentes', subtitle: '🎁 Kits Natalinos de diversas marcas ❄️', particles: [] },
+      { fxClass: 'natal-fx-snow', iconLeft: '❄️', iconRight: '⛄', title: 'Noite Mágica de Natal • Kits & Presentes', subtitle: '❄️ Presentes encantadores com entrega rápida 🎁', particles: ['❄️'] },
+      { fxClass: 'natal-fx-gold', iconLeft: '🌟', iconRight: '🔔', title: 'Natal Dourado EFK • Kits Exclusivos', subtitle: '✨ Perfumaria e cuidados para brilhar nas festas 🥂', particles: ['✨'] },
+      { fxClass: 'natal-fx-ruby', iconLeft: '🎅', iconRight: '🎁', title: 'Fábrica de Presentes • Especial de Natal', subtitle: '🎄 Escolha seu kit pronto ou monte o seu agora 🎀', particles: ['⭐'] },
     ];
 
     let natalEffectIndex = 0;
+    let lastNatalRotateAt = Date.now();
+    let lastAppliedRenderKey = '';
 
-    function renderNatalParticles(charSymbol) {
+    function renderNatalParticles(symbolsInput) {
       const layer = document.getElementById('natalParticlesLayer');
       if (!layer) return;
-      if (!charSymbol) {
+      const symbols = Array.isArray(symbolsInput)
+        ? symbolsInput
+        : (symbolsInput ? [symbolsInput] : []);
+      if (symbols.length === 0) {
         layer.innerHTML = '';
         return;
       }
-      layer.innerHTML = Array.from({ length: 16 }, (_, idx) => {
-        const leftPct = Math.round((idx / 16) * 96 + 2);
-        const duration = (4.5 + (idx % 5) * 1.1).toFixed(1);
-        const delay = ((idx % 6) * 0.7).toFixed(1);
-        const size = 12 + (idx % 4) * 3;
+      layer.innerHTML = Array.from({ length: 18 }, (_, idx) => {
+        const charSymbol = symbols[idx % symbols.length];
+        const leftPct = Math.round((idx / 18) * 96 + 2);
+        const duration = (4.2 + (idx % 5) * 1.1).toFixed(1);
+        const delay = ((idx % 6) * 0.65).toFixed(2);
+        const size = 13 + (idx % 4) * 3;
         return '<span class="natal-particle" style="left:' + leftPct + '%; font-size:' + size + 'px; animation-duration:' + duration + 's; animation-delay:' + delay + 's;">' + charSymbol + '</span>';
       }).join('');
     }
 
-    function initSeasonalBanner() {
+    function resolveActiveSeasonalTheme() {
       const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
       const savedDate = localStorage.getItem('efk_seasonal_date') || '';
-      const savedTime = localStorage.getItem('efk_seasonal_time') || '00:00';
-      let themeKey = savedMode;
+      const savedTime = localStorage.getItem('efk_seasonal_time') || '';
+      const savedEndDate = localStorage.getItem('efk_seasonal_end_date') || '';
+      const savedEndTime = localStorage.getItem('efk_seasonal_end_time') || '23:59';
+      const now = new Date();
 
-      if (savedMode === 'auto' || !SEASONAL_THEMES[savedMode]) {
-        const refDate = savedDate ? new Date(savedDate + 'T' + savedTime + ':00') : new Date();
-        themeKey = detectSeasonFromDate(refDate);
+      if (savedMode !== 'auto' && SEASONAL_THEMES[savedMode]) {
+        if (savedDate && savedTime) {
+          const scheduledStart = new Date(savedDate + 'T' + savedTime + ':00');
+          if (!isNaN(scheduledStart.getTime()) && now < scheduledStart) {
+            return detectSeasonFromDate(now);
+          }
+        }
+        if (savedEndDate) {
+          const scheduledEnd = new Date(savedEndDate + 'T' + savedEndTime + ':00');
+          if (!isNaN(scheduledEnd.getTime()) && now >= scheduledEnd) {
+            return detectSeasonFromDate(now);
+          }
+        }
+        return savedMode;
       }
+
+      if (savedDate && savedTime) {
+        const scheduledAt = new Date(savedDate + 'T' + savedTime + ':00');
+        if (!isNaN(scheduledAt.getTime()) && now >= scheduledAt) {
+          if (savedEndDate) {
+            const scheduledEnd = new Date(savedEndDate + 'T' + savedEndTime + ':00');
+            if (!isNaN(scheduledEnd.getTime()) && now >= scheduledEnd) {
+              return detectSeasonFromDate(now);
+            }
+          }
+          return detectSeasonFromDate(scheduledAt);
+        }
+      }
+      return detectSeasonFromDate(now);
+    }
+
+    function initSeasonalBanner() {
+      const nowMs = Date.now();
+      if (nowMs - lastNatalRotateAt >= 60000) {
+        natalEffectIndex = (natalEffectIndex + 1) % NATAL_STYLES_CYCLE.length;
+        lastNatalRotateAt = nowMs;
+      }
+
+      const themeKey = resolveActiveSeasonalTheme();
+      const renderKey = themeKey === 'natal' ? ('natal-' + natalEffectIndex) : themeKey;
+      if (renderKey === lastAppliedRenderKey) return;
+      lastAppliedRenderKey = renderKey;
 
       const section = document.getElementById('seasonalBannerSection');
       if (!section) return;
@@ -1935,7 +2005,7 @@
         if (titleEl) titleEl.textContent = fx.title;
         if (subEl) subEl.textContent = fx.subtitle;
         if (garlandEl) garlandEl.style.display = 'flex';
-        renderNatalParticles(fx.particleChar);
+        renderNatalParticles(fx.particles);
       } else {
         const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.padrao;
         section.className = ('featured-kits-section ' + cfg.cssClass).trim();
@@ -1944,14 +2014,16 @@
         if (titleEl) titleEl.textContent = cfg.title;
         if (subEl) subEl.textContent = cfg.subtitle;
         if (garlandEl) garlandEl.style.display = cfg.showLights ? 'flex' : 'none';
-        renderNatalParticles('');
+        renderNatalParticles(cfg.particles || []);
       }
     }
 
-    setInterval(() => {
-      natalEffectIndex = (natalEffectIndex + 1) % NATAL_STYLES_CYCLE.length;
+    setInterval(initSeasonalBanner, 1000);
+    window.addEventListener('storage', () => {
+      lastAppliedRenderKey = '';
       initSeasonalBanner();
-    }, 60000);
+    });
+
 
 
 
@@ -2793,6 +2865,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 

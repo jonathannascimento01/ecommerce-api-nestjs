@@ -218,11 +218,25 @@
       <input type="date" id="adminSeasonalDate" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; color: #1e293b; background: #f8fafc;" />
     </div>
 
-    <div style="min-width: 125px;">
+        <div style="min-width: 125px;">
       <label for="adminSeasonalTime" style="display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 5px;">
         Hora de Virada:
       </label>
       <input type="time" id="adminSeasonalTime" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; color: #1e293b; background: #f8fafc;" />
+    </div>
+
+    <div style="min-width: 145px;">
+      <label for="adminSeasonalEndDate" style="display: block; font-size: 12px; font-weight: 700; color: #b91c1c; margin-bottom: 5px;">
+        Data de Encerrar:
+      </label>
+      <input type="date" id="adminSeasonalEndDate" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fca5a5; font-size: 13px; color: #1e293b; background: #fff5f5;" />
+    </div>
+
+    <div style="min-width: 125px;">
+      <label for="adminSeasonalEndTime" style="display: block; font-size: 12px; font-weight: 700; color: #b91c1c; margin-bottom: 5px;">
+        Hora de Encerrar:
+      </label>
+      <input type="time" id="adminSeasonalEndTime" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fca5a5; font-size: 13px; color: #1e293b; background: #fff5f5;" />
     </div>
 
     <button type="button" onclick="resetAdminSeasonalConfig()" style="padding: 9px 16px; border-radius: 8px; border: none; background: #007A4D; color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer;">
@@ -1391,6 +1405,116 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
     }
 
     initAdminSeasonalControls();
+      async function exportMarketingCSV(type) {
+      try {
+        let records = [];
+
+        // Tenta coletar de variaveis globais ja carregadas no Admin (clientes ou pedidos)
+        if (typeof allCustomers !== 'undefined' && Array.isArray(allCustomers) && allCustomers.length > 0) {
+          records = allCustomers;
+        } else if (typeof customersList !== 'undefined' && Array.isArray(customersList) && customersList.length > 0) {
+          records = customersList;
+        } else if (typeof allOrders !== 'undefined' && Array.isArray(allOrders) && allOrders.length > 0) {
+          records = allOrders;
+        } else {
+          // Fallback: busca direto nas rotas da API do backend
+          const token = localStorage.getItem('adminToken') || localStorage.getItem('token') || '';
+          const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+          const endpoints = ['/customers', '/users', '/orders'];
+          for (const ep of endpoints) {
+            try {
+              const res = await fetch(ep, { headers });
+              if (res.ok) {
+                const data = await res.json();
+                const arr = Array.isArray(data) ? data : (data.data || data.items || []);
+                if (arr.length > 0) {
+                  records = arr;
+                  break;
+                }
+              }
+            } catch (_) {}
+          }
+        }
+
+        // Normaliza e remove duplicados por e-mail ou telefone
+        const uniqueMap = new Map();
+        records.forEach((item) => {
+          const name = (item.name || item.customerName || item.nome || 'Cliente EFK').toString().trim();
+          const email = (item.email || item.customerEmail || '').toString().trim().toLowerCase();
+          const rawPhone = (item.phone || item.whatsapp || item.customerPhone || item.telefone || '').toString().replace(/\D/g, '');
+          const phone = rawPhone.length >= 10 && !rawPhone.startsWith('55') ? '55' + rawPhone : rawPhone;
+          const city = (item.city || item.cidade || item.state || '').toString().trim();
+          const key = email || phone || name;
+          if (key && !uniqueMap.has(key)) {
+            uniqueMap.set(key, { name, email, phone, city });
+          }
+        });
+
+        const list = Array.from(uniqueMap.values());
+        if (list.length === 0) {
+          alert('Nenhum cliente com e-mail ou telefone foi encontrado ainda na base para exportar.');
+          return;
+        }
+
+        let csvContent = '';
+        let fileName = '';
+
+        if (type === 'contacts') {
+          // Formato compativel com Google Contatos / WhatsApp Broadcast
+          const rows = [['Name', 'Given Name', 'Phone 1 - Type', 'Phone 1 - Value', 'E-mail 1 - Type', 'E-mail 1 - Value', 'Notes']];
+          list.filter(c => c.phone).forEach((c) => {
+            const firstName = c.name.split(' ')[0] || c.name;
+            const formattedPhone = '+' + c.phone;
+            rows.push([
+              '"' + c.name.replace(/"/g, '""') + '"',
+              '"' + firstName.replace(/"/g, '""') + '"',
+              'Mobile',
+              '"' + formattedPhone + '"',
+              'Home',
+              '"' + c.email + '"',
+              '"Cliente EFK Perfumaria' + (c.city ? ' - ' + c.city : '') + '"'
+            ]);
+          });
+          if (rows.length <= 1) {
+            alert('Nenhum cliente possui número de telefone/WhatsApp cadastrado.');
+            return;
+          }
+          csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
+          fileName = 'efk_contatos_whatsapp_' + new Date().toISOString().slice(0, 10) + '.csv';
+        } else {
+          // Formato E-mail Marketing (separado por ponto e virgula para Excel PT-BR)
+          const rows = [['Nome;Email;WhatsApp;Cidade']];
+          list.filter(c => c.email).forEach((c) => {
+            rows.push([
+              '"' + c.name.replace(/"/g, '""') + '";' +
+              '"' + c.email + '";' +
+              '"' + c.phone + '";' +
+              '"' + c.city.replace(/"/g, '""') + '"'
+            ]);
+          });
+          if (rows.length <= 1) {
+            alert('Nenhum cliente possui e-mail cadastrado.');
+            return;
+          }
+          csvContent = '\uFEFF' + rows.join('\r\n');
+          fileName = 'efk_email_marketing_' + new Date().toISOString().slice(0, 10) + '.csv';
+        }
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('Erro ao exportar CSV:', err);
+        alert('Não foi possível gerar o arquivo CSV. Verifique o console para detalhes.');
+      }
+    }
   </script>
 </body>
 </html>
+
