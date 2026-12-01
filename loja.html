@@ -221,18 +221,73 @@
 
     .main-container { max-width: 1260px; margin: 0 auto; padding: 34px 24px 64px; }
 
-    /* ZONA 1 SAZONAL: ESPECIAL DE NATAL */
-    @keyframes piscaNatalA {
-      0%, 100% { opacity: 1; transform: scale(1.18); filter: brightness(1.35); }
-      50% { opacity: 0.22; transform: scale(0.88); filter: brightness(0.6); }
+    /* VARIAÇÕES DE TEMAS SAZONAIS */
+    .featured-kits-section.theme-reveillon {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #78350f 85%, #b45309 100%);
+      border-color: #fde047;
     }
-    @keyframes piscaNatalB {
-      0%, 100% { opacity: 0.22; transform: scale(0.88); filter: brightness(0.6); }
-      50% { opacity: 1; transform: scale(1.18); filter: brightness(1.35); }
+    .featured-kits-section.theme-maes {
+      background: linear-gradient(135deg, #500724 0%, #831843 45%, #be185d 82%, #db2777 100%);
+      border-color: #fbcfe8;
     }
-    @keyframes brilhoEstrelaNatal {
-      0%, 100% { opacity: 1; transform: scale(1) rotate(0deg); text-shadow: 0 0 14px #ffd700, 0 0 26px #ff4d4d; }
-      50% { opacity: 0.35; transform: scale(0.9) rotate(-8deg); text-shadow: none; }
+    .featured-kits-section.theme-namorados {
+      background: linear-gradient(135deg, #450a0a 0%, #881337 45%, #e11d48 85%, #fb7185 100%);
+      border-color: #fecdd3;
+    }
+    .featured-kits-section.theme-pais {
+      background: linear-gradient(135deg, #0c2340 0%, #1e3a8a 45%, #0f766e 85%, #115e59 100%);
+      border-color: #93c5fd;
+    }
+    .featured-kits-section.theme-blackfriday {
+      background: linear-gradient(135deg, #09090b 0%, #18181b 50%, #3f3f46 85%, #713f12 100%);
+      border-color: #facc15;
+    }
+    .featured-kits-section.theme-padrao {
+      background: linear-gradient(135deg, #13382C 0%, #007A4D 50%, #c2410c 90%, #E85D04 100%);
+      border-color: #FFE2CC;
+    }
+
+    .seasonal-switcher-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seasonal-date-btn {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .seasonal-date-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+    .seasonal-popover {
+      display: none;
+      position: absolute;
+      top: 66px;
+      right: 26px;
+      z-index: 20;
+      background: #ffffff;
+      color: #13382C;
+      border: 1.5px solid #007A4D;
+      border-radius: 16px;
+      padding: 14px;
+      width: 270px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+    }
+    .seasonal-popover.open {
+      display: block;
     }
 
     .featured-kits-section {
@@ -1364,9 +1419,9 @@
   </header>
 
   <main class="main-container">
-    <!-- ZONA 1 SAZONAL: Especial de Natal com Pisca-Pisca e Figuras -->
-    <section class="featured-kits-section">
-      <div class="xmas-lights-garland" aria-hidden="true">
+    <!-- ZONA 1 SAZONAL DINÂMICA -->
+    <section class="featured-kits-section" id="seasonalBannerSection">
+      <div class="xmas-lights-garland" id="seasonalGarland" aria-hidden="true">
         <span class="xmas-bulb gold"></span>
         <span class="xmas-bulb red"></span>
         <span class="xmas-bulb green"></span>
@@ -1389,11 +1444,46 @@
 
       <div class="featured-kits-header">
         <div class="xmas-title-wrap">
-          <span class="xmas-ornament-icon" aria-hidden="true">🎄</span>
-          <h2>Especial de Natal • Kits &amp; Presentes</h2>
-          <span class="xmas-ornament-icon alt" aria-hidden="true">✨</span>
+          <span class="xmas-ornament-icon" id="seasonalIconLeft" aria-hidden="true">🎄</span>
+          <h2 id="seasonalBannerTitle">Especial de Natal • Kits &amp; Presentes</h2>
+          <span class="xmas-ornament-icon alt" id="seasonalIconRight" aria-hidden="true">✨</span>
         </div>
-        <span class="featured-kits-subtitle">🎁 Kits Natalinos de diversas marcas ❄️</span>
+
+        <div class="seasonal-switcher-wrap">
+          <span class="featured-kits-subtitle" id="seasonalBannerSubtitle">🎁 Kits Natalinos de diversas marcas ❄️</span>
+          <button type="button" class="seasonal-date-btn" onclick="toggleSeasonalPopover()" title="Configurar Sazonalidade por Data">
+            📅 <span id="seasonalDateBadge">Auto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Popover de Configuração de Data / Tema Sazonal -->
+      <div class="seasonal-popover" id="seasonalPopover">
+        <div style="font-size: 12.5px; font-weight: 800; color: #13382C; margin-bottom: 8px;">
+          📅 Sazonalidade da Vitrine
+        </div>
+
+        <label style="display: block; font-size: 11px; font-weight: 700; color: #49665C; margin-bottom: 4px;">Tema Ativo:</label>
+        <select id="seasonalThemeSelect" onchange="applyManualSeasonalTheme(this.value)" style="width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; margin-bottom: 10px;">
+          <option value="auto">🔄 Automático pela Data</option>
+          <option value="natal">🎄 Especial de Natal</option>
+          <option value="reveillon">🥂 Ano Novo &amp; Verão</option>
+          <option value="maes">💐 Dia das Mães</option>
+          <option value="namorados">❤️ Dia dos Namorados</option>
+          <option value="pais">👔 Dia dos Pais</option>
+          <option value="blackfriday">🖤 Esquenta / Black Friday</option>
+          <option value="padrao">✨ Kits &amp; Presentes (Padrão)</option>
+        </select>
+
+        <label style="display: block; font-size: 11px; font-weight: 700; color: #49665C; margin-bottom: 4px;">Simular ou Agendar Data:</label>
+        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+          <input type="date" id="seasonalTargetDate" onchange="applyDateBasedSeason(this.value)" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px;" />
+          <button type="button" onclick="resetSeasonalToToday()" style="padding: 6px 10px; border-radius: 8px; border: none; background: #007A4D; color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;">Hoje</button>
+        </div>
+
+        <button type="button" onclick="reshuffleKitsNow()" style="width: 100%; padding: 7px; border-radius: 8px; border: 1px solid #E85D04; background: #FFF7ED; color: #E85D04; font-size: 12px; font-weight: 700; cursor: pointer;">
+          🔀 Embaralhar Ordem dos Kits Agora
+        </button>
       </div>
 
       <div id="kitsMarqueeContainer" class="marquee-wrapper"></div>
@@ -1942,11 +2032,154 @@
     function renderVitrineEstruturada() {
       const searchTerm = normalizeText(document.getElementById('searchInput')?.value || '');
 
-      const kitsContainer = document.getElementById('kitsMarqueeContainer');
-      const kits = allProducts.filter(p => {
+      const SEASONAL_THEMES = {
+      natal: {
+        cssClass: '',
+        iconLeft: '🎄',
+        iconRight: '✨',
+        title: 'Especial de Natal • Kits & Presentes',
+        subtitle: '🎁 Kits Natalinos de diversas marcas ❄️',
+        showLights: true,
+      },
+      reveillon: {
+        cssClass: 'theme-reveillon',
+        iconLeft: '🥂',
+        iconRight: '🎆',
+        title: 'Brilho de Ano Novo & Verão • Kits',
+        subtitle: '✨ Fragrâncias e cuidados para começar o ano radiante',
+        showLights: true,
+      },
+      maes: {
+        cssClass: 'theme-maes',
+        iconLeft: '💐',
+        iconRight: '💖',
+        title: 'Especial Dia das Mães • Presentes Inesquecíveis',
+        subtitle: '🌸 Kits exclusivos Natura, Boticário, Avon e Eudora',
+        showLights: false,
+      },
+      namorados: {
+        cssClass: 'theme-namorados',
+        iconLeft: '❤️',
+        iconRight: '💌',
+        title: 'Especial Dia dos Namorados • Kits & Perfumes',
+        subtitle: '🌹 Surpreenda quem você ama com presentes marcantes',
+        showLights: false,
+      },
+      pais: {
+        cssClass: 'theme-pais',
+        iconLeft: '👔',
+        iconRight: '⭐',
+        title: 'Especial Dia dos Pais • Perfumaria & Cuidados',
+        subtitle: '🎁 Kits masculinos selecionados a pronta entrega',
+        showLights: false,
+      },
+      blackfriday: {
+        cssClass: 'theme-blackfriday',
+        iconLeft: '🔥',
+        iconRight: '⚡',
+        title: 'Ofertas Especiais • Kits com Preço Imperdível',
+        subtitle: '🏷️ Aproveite antes que acabe o estoque',
+        showLights: true,
+      },
+      padrao: {
+        cssClass: 'theme-padrao',
+        iconLeft: '🎁',
+        iconRight: '✨',
+        title: 'Kits & Presentes em Destaque',
+        subtitle: '🎀 Presentes prontos para encantar em qualquer ocasião',
+        showLights: false,
+      },
+    };
+
+    function detectSeasonFromDate(dateObj) {
+      const month = dateObj.getMonth() + 1; // 1 a 12
+      const day = dateObj.getDate();
+
+      if ((month === 11 && day >= 28) || (month === 12 && day <= 25)) return 'natal';
+      if ((month === 12 && day >= 26) || (month === 1 && day <= 20)) return 'reveillon';
+      if (month === 5 && day <= 15) return 'maes';
+      if (month === 6 && day <= 13) return 'namorados';
+      if (month === 8 && day <= 15) return 'pais';
+      if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
+      return 'padrao';
+    }
+
+    function renderSeasonalBanner(themeKey, dateLabelText) {
+      const cfg = SEASONAL_THEMES[themeKey] || SEASONAL_THEMES.natal;
+      const section = document.getElementById('seasonalBannerSection');
+      if (!section) return;
+
+      section.className = `featured-kits-section ${cfg.cssClass}`.trim();
+      document.getElementById('seasonalIconLeft').textContent = cfg.iconLeft;
+      document.getElementById('seasonalIconRight').textContent = cfg.iconRight;
+      document.getElementById('seasonalBannerTitle').textContent = cfg.title;
+      document.getElementById('seasonalBannerSubtitle').textContent = cfg.subtitle;
+      document.getElementById('seasonalGarland').style.display = cfg.showLights ? 'flex' : 'none';
+      if (dateLabelText) {
+        document.getElementById('seasonalDateBadge').textContent = dateLabelText;
+      }
+    }
+
+    function initSeasonalBanner() {
+      const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
+      const savedDate = localStorage.getItem('efk_seasonal_date') || '';
+      const selectEl = document.getElementById('seasonalThemeSelect');
+      const dateInput = document.getElementById('seasonalTargetDate');
+
+      if (selectEl) selectEl.value = savedMode;
+
+      if (savedMode !== 'auto' && SEASONAL_THEMES[savedMode]) {
+        renderSeasonalBanner(savedMode, 'Manual');
+        return;
+      }
+
+      const refDate = savedDate ? new Date(`${savedDate}T12:00:00`) : new Date();
+      if (dateInput) {
+        dateInput.value = refDate.toISOString().split('T')[0];
+      }
+      const detected = detectSeasonFromDate(refDate);
+      const formattedDate = refDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+      renderSeasonalBanner(detected, formattedDate);
+    }
+
+    function toggleSeasonalPopover() {
+      document.getElementById('seasonalPopover')?.classList.toggle('open');
+    }
+
+    function applyManualSeasonalTheme(mode) {
+      localStorage.setItem('efk_seasonal_mode', mode);
+      initSeasonalBanner();
+      renderVitrineEstruturada();
+    }
+
+    function applyDateBasedSeason(isoDateStr) {
+      if (!isoDateStr) return;
+      localStorage.setItem('efk_seasonal_mode', 'auto');
+      localStorage.setItem('efk_seasonal_date', isoDateStr);
+      const selectEl = document.getElementById('seasonalThemeSelect');
+      if (selectEl) selectEl.value = 'auto';
+      initSeasonalBanner();
+      renderVitrineEstruturada();
+    }
+
+    function resetSeasonalToToday() {
+      localStorage.removeItem('efk_seasonal_date');
+      localStorage.setItem('efk_seasonal_mode', 'auto');
+      initSeasonalBanner();
+      renderVitrineEstruturada();
+    }
+
+    function shuffleArray(array) {
+      const rawKits = allProducts.filter(p => {
         const text = normalizeText(`${p.product_name || ''} ${p.tbl_categories?.category_name || ''}`);
         return text.includes('kit');
       });
+      const kits = shuffleArray(rawKits);
+    }
+
+    function reshuffleKitsNow() {
+      renderVitrineEstruturada();
+    }
 
       if (kits.length === 0) {
         kitsContainer.innerHTML = `
@@ -2634,10 +2867,10 @@
           customKitCardNote = '';
           document.getElementById('giftOptionSelect').value = 'none';
           document.getElementById('paymentMethodSelect').value = 'PIX';
-          handlePaymentMethodChange();
-          updateCartUI();
-          toggleCart();
-          loadProducts();
+         initCustomerSession();
+    initSeasonalBanner();
+    updateCartUI();
+    loadProducts();
 
           const waBtn1 = document.getElementById('confirmWhatsAppLink1');
           const waBtn2 = document.getElementById('confirmWhatsAppLink2');
