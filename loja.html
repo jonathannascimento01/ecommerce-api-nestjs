@@ -247,49 +247,6 @@
       border-color: #FFE2CC;
     }
 
-    .seasonal-switcher-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .seasonal-date-btn {
-      background: rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(8px);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.2s, transform 0.15s;
-    }
-    .seasonal-date-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-      transform: translateY(-1px);
-    }
-    .seasonal-popover {
-      display: none;
-      position: absolute;
-      top: 66px;
-      right: 26px;
-      z-index: 20;
-      background: #ffffff;
-      color: #13382C;
-      border: 1.5px solid #007A4D;
-      border-radius: 16px;
-      padding: 14px;
-      width: 270px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
-    }
-    .seasonal-popover.open {
-      display: block;
-    }
-
     .featured-kits-section {
       position: relative;
       overflow: hidden;
@@ -302,6 +259,19 @@
         0 14px 38px rgba(122, 18, 32, 0.32),
         0 0 26px rgba(255, 215, 0, 0.28),
         inset 0 0 32px rgba(255, 215, 0, 0.14);
+    }
+
+    @keyframes piscaNatalA {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    @keyframes piscaNatalB {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes brilhoEstrelaNatal {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.14) rotate(6deg); }
     }
 
     .xmas-lights-garland {
@@ -396,25 +366,31 @@
       box-shadow: 0 0 14px rgba(255, 215, 0, 0.45);
     }
 
-   .marquee-track {
+    .marquee-wrapper {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+      padding: 4px 0 8px;
+    }
+    .marquee-track {
       display: flex;
       gap: 18px;
       width: max-content;
       animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-track .card {
+      flex: 0 0 245px;
+      min-width: 245px;
     }
     .marquee-wrapper:hover .marquee-track {
       animation-play-state: paused;
     }
 
     @keyframes marqueeScroll {
-      0% {
-        transform: translateX(0);
-      }
-      100% {
-        transform: translateX(-50%);
-      }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
     }
-    
+
     .marquee-empty {
       border: 1.5px dashed rgba(255, 215, 0, 0.72);
       border-radius: 18px;
@@ -1170,15 +1146,6 @@
     .qty-btn { width: 26px; height: 26px; border: 1px solid rgba(0, 122, 77, 0.38); background: #ffffff; color: var(--boti-forest); border-radius: 50%; cursor: pointer; font-weight: 700; }
     .drawer-footer { padding: 14px 24px 18px; border-top: 1px solid rgba(0, 122, 77, 0.18); background: rgba(212, 241, 228, 0.35); overflow-y: auto; max-height: 72vh; }
 
-    /* Opção de Embalagem para Presente e Pagamento na Sacola */
-    .gift-wrap-box {
-      background: rgba(255, 255, 255, 0.88);
-      border: 1.5px solid rgba(232, 93, 4, 0.32);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    /* Opção de Embalagem para Presente na Sacola */
     .gift-wrap-box {
       background: rgba(255, 255, 255, 0.88);
       border: 1.5px solid rgba(232, 93, 4, 0.32);
@@ -1415,6 +1382,25 @@
   <main class="main-container">
     <!-- ZONA 1 SAZONAL DINÂMICA -->
     <section class="featured-kits-section" id="seasonalBannerSection">
+      <div class="xmas-lights-garland" id="seasonalGarland" aria-hidden="true">
+        <span class="xmas-bulb gold"></span>
+        <span class="xmas-bulb red"></span>
+        <span class="xmas-bulb green"></span>
+        <span class="xmas-bulb warm"></span>
+        <span class="xmas-bulb gold"></span>
+        <span class="xmas-bulb red"></span>
+        <span class="xmas-bulb green"></span>
+        <span class="xmas-bulb warm"></span>
+        <span class="xmas-bulb gold"></span>
+        <span class="xmas-bulb red"></span>
+        <span class="xmas-bulb green"></span>
+        <span class="xmas-bulb warm"></span>
+        <span class="xmas-bulb gold"></span>
+        <span class="xmas-bulb red"></span>
+        <span class="xmas-bulb green"></span>
+        <span class="xmas-bulb warm"></span>
+      </div>
+
       <div class="featured-kits-header">
         <div class="xmas-title-wrap">
           <span class="xmas-ornament-icon" id="seasonalIconLeft" aria-hidden="true">🎄</span>
@@ -1422,50 +1408,6 @@
           <span class="xmas-ornament-icon alt" id="seasonalIconRight" aria-hidden="true">✨</span>
         </div>
         <span class="featured-kits-subtitle" id="seasonalBannerSubtitle">🎁 Kits Natalinos de diversas marcas ❄️</span>
-      </div>
-
-      <div class="featured-kits-header">
-        <div class="xmas-title-wrap">
-          <span class="xmas-ornament-icon" id="seasonalIconLeft" aria-hidden="true">🎄</span>
-          <h2 id="seasonalBannerTitle">Especial de Natal • Kits &amp; Presentes</h2>
-          <span class="xmas-ornament-icon alt" id="seasonalIconRight" aria-hidden="true">✨</span>
-        </div>
-
-        <div class="seasonal-switcher-wrap">
-          <span class="featured-kits-subtitle" id="seasonalBannerSubtitle">🎁 Kits Natalinos de diversas marcas ❄️</span>
-          <button type="button" class="seasonal-date-btn" onclick="toggleSeasonalPopover()" title="Configurar Sazonalidade por Data">
-            📅 <span id="seasonalDateBadge">Auto</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Popover de Configuração de Data / Tema Sazonal -->
-      <div class="seasonal-popover" id="seasonalPopover">
-        <div style="font-size: 12.5px; font-weight: 800; color: #13382C; margin-bottom: 8px;">
-          📅 Sazonalidade da Vitrine
-        </div>
-
-        <label style="display: block; font-size: 11px; font-weight: 700; color: #49665C; margin-bottom: 4px;">Tema Ativo:</label>
-        <select id="seasonalThemeSelect" onchange="applyManualSeasonalTheme(this.value)" style="width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12.5px; font-weight: 600; margin-bottom: 10px;">
-          <option value="auto">🔄 Automático pela Data</option>
-          <option value="natal">🎄 Especial de Natal</option>
-          <option value="reveillon">🥂 Ano Novo &amp; Verão</option>
-          <option value="maes">💐 Dia das Mães</option>
-          <option value="namorados">❤️ Dia dos Namorados</option>
-          <option value="pais">👔 Dia dos Pais</option>
-          <option value="blackfriday">🖤 Esquenta / Black Friday</option>
-          <option value="padrao">✨ Kits &amp; Presentes (Padrão)</option>
-        </select>
-
-        <label style="display: block; font-size: 11px; font-weight: 700; color: #49665C; margin-bottom: 4px;">Simular ou Agendar Data:</label>
-        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
-          <input type="date" id="seasonalTargetDate" onchange="applyDateBasedSeason(this.value)" style="flex: 1; padding: 6px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px;" />
-          <button type="button" onclick="resetSeasonalToToday()" style="padding: 6px 10px; border-radius: 8px; border: none; background: #007A4D; color: #fff; font-size: 11.5px; font-weight: 700; cursor: pointer;">Hoje</button>
-        </div>
-
-        <button type="button" onclick="reshuffleKitsNow()" style="width: 100%; padding: 7px; border-radius: 8px; border: 1px solid #E85D04; background: #FFF7ED; color: #E85D04; font-size: 12px; font-weight: 700; cursor: pointer;">
-          🔀 Embaralhar Ordem dos Kits Agora
-        </button>
       </div>
 
       <div id="kitsMarqueeContainer" class="marquee-wrapper"></div>
@@ -1528,8 +1470,8 @@
     </section>
 
     <!-- Indicador de Filtro Ativo -->
-    <div id="filterStatusBar" class="filter-status-bar">
-      <span id="filterStatusText"></span>
+    <div id="activeFilterStatus" class="filter-status-bar">
+      <span id="activeFilterText"></span>
       <button class="clear-filter-btn" onclick="selectBrandNav('', '')">Mostrar Todas as Marcas e Categorias</button>
     </div>
 
@@ -1551,14 +1493,12 @@
     <div class="kit-builder-card">
       <button class="product-modal-close" onclick="closeKitBuilder()">&times;</button>
 
-      <!-- Coluna Esquerda: Seleção de Embalagem e Produtos -->
       <div class="kit-builder-left">
         <div>
           <h2>🎁 Monte Aqui Seu Kit</h2>
           <p style="font-size: 13px; color: var(--muted-forest);">Personalize cada detalhe do seu presente em 3 passos simples.</p>
         </div>
 
-        <!-- Passo 1 -->
         <div class="kit-step-box">
           <div class="kit-step-title">Passo 1 • Escolha a Embalagem para Presente</div>
           <div class="kit-packaging-grid" id="kitPackagingGrid">
@@ -1585,7 +1525,6 @@
           </div>
         </div>
 
-        <!-- Passo 2 -->
         <div class="kit-step-box">
           <div class="kit-step-title">Passo 2 • Adicione os Produtos ao Kit</div>
           <div class="kit-filter-pills" id="kitCategoryPills">
@@ -1601,7 +1540,6 @@
         </div>
       </div>
 
-      <!-- Coluna Direita: Resumo do Kit e Cartão -->
       <div class="kit-builder-right">
         <div>
           <h3 style="font-size: 17px; font-weight: 800; color: var(--boti-forest);">Resumo do Seu Kit</h3>
@@ -1712,9 +1650,6 @@
     </div>
     <div class="drawer-body" id="cartItemsContainer"></div>
     <div class="drawer-footer">
-      
-      <!-- Seletor de Embalagem para Presente -->
-       <!-- Seletor de Forma de Pagamento -->
       <div class="gift-wrap-box">
         <label class="gift-wrap-label" for="paymentMethodSelect">💳 Forma de Pagamento</label>
         <select id="paymentMethodSelect" class="gift-wrap-select" onchange="handlePaymentMethodChange()">
@@ -1733,7 +1668,7 @@
         </div>
       </div>
 
-        <div class="gift-wrap-box">
+      <div class="gift-wrap-box">
         <label class="gift-wrap-label" for="giftOptionSelect">🎁 Embalagem para Presente</label>
         <select id="giftOptionSelect" class="gift-wrap-select" onchange="updateCartUI()">
           <option value="none" data-price="0" data-label="Sem embalagem adicional">Sem embalagem adicional (R$ 0,00)</option>
@@ -1760,12 +1695,13 @@
       <input type="text" id="customerCep" class="customer-input" placeholder="CEP" readonly />
       <input type="text" id="customerAddress" class="customer-input" placeholder="Endereço e número" readonly />
       <input type="text" id="customerComplement" class="customer-input" placeholder="Complemento" readonly />
-      <button class="checkout-btn" id="checkoutBtn" onclick="checkout()">Cadastre-se para Finalizar</button>
+      <input type="text" id="orderNotes" class="customer-input" placeholder="Observações do pedido (opcional)" />
+      <button class="checkout-btn" id="checkoutBtn" onclick="checkoutWhatsApp()">Cadastre-se para Finalizar</button>
       <button type="button" class="logout-link" id="logoutCustomerBtn" style="display: none;" onclick="logoutCustomer()">Sair da conta / Trocar cliente</button>
     </div>
   </div>
 
-  <!-- Modal de Pedido Confirmado com Links Diretos wa.me -->
+  <!-- Modal de Pedido Confirmado -->
   <div class="confirm-modal" id="confirmModal">
     <div class="confirm-card">
       <div class="confirm-icon">&#10003;</div>
@@ -1782,6 +1718,59 @@
   </div>
 
   <script>
+    const API_BASE_URL = window.location.origin;
+    const PRODUCTS_API_URL = `${API_BASE_URL}/products`;
+    const ORDERS_API_URL = `${API_BASE_URL}/orders`;
+    const WHATSAPP_SP = '5511999999999';
+    const WHATSAPP_PE = '5581999999999';
+    const CUSTOMER_STORAGE_KEY = 'efk_logged_customer_v1';
+    const CUSTOMER_PROFILES_DB_KEY = 'efk_customer_profiles_v1';
+
+    let allProducts = [];
+    let cart = [];
+    let loggedCustomer = null;
+    let selectedBrand = '';
+    let selectedSubcategory = '';
+    let kitDraftItems = [];
+    let kitSelectedPack = 'none';
+    let kitCategoryFilter = '';
+    let customKitCardNote = '';
+
+    const PACK_PRICES = {
+      none: { price: 0, label: 'Sem embalagem adicional' },
+      sacola_p: { price: 6.90, label: 'Sacola de Presente P com Laço (1 un.)' },
+      sacola_m: { price: 9.90, label: 'Sacola de Presente M com Laço (1 un.)' },
+      sacola_g: { price: 12.90, label: 'Sacola de Presente G com Laço' },
+      caixa_premium: { price: 13.90, label: 'Caixa Especial de Presente Premium' },
+    };
+
+    const CATEGORIAS_BLOCOS = [
+      { id: 'perfume', titulo: 'Perfume' },
+      { id: 'hidratante', titulo: 'Hidratante' },
+      { id: 'cabelo', titulo: 'Cabelo' },
+      { id: 'maquiagem', titulo: 'Maquiagem' },
+      { id: 'limpeza', titulo: 'Limpeza' },
+      { id: 'diversos', titulo: 'Diversos' },
+    ];
+
+    function normalizeText(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+    function detectProductCategory(product) {
+      const text = normalizeText(`${product.product_name || ''} ${product.tbl_categories?.category_name || ''}`);
+      if (text.includes('perfum') || text.includes('colonia') || text.includes('deo parfum') || text.includes('desodorante') || text.includes('body splash') || text.includes('kaiak') || text.includes('malbec') || text.includes('essencial') || text.includes('lily') || text.includes('floratta') || text.includes('egeo') || text.includes('luna') || text.includes('far away')) return 'Perfume';
+      if (text.includes('hidrat') || text.includes('locao') || text.includes('creme corporal') || text.includes('creme para maos') || text.includes('polpa') || text.includes('nativa spa') || text.includes('tododia')) return 'Hidratante';
+      if (text.includes('cabelo') || text.includes('shampoo') || text.includes('condicionador') || text.includes('mascara capilar') || text.includes('siage') || text.includes('lumina') || text.includes('oleo capilar')) return 'Cabelo';
+      if (text.includes('maquiagem') || text.includes('batom') || text.includes('base') || text.includes('rimel') || text.includes('mascara de cilios') || text.includes('blush') || text.includes('po compacto') || text.includes('gloss') || text.includes('delineador') || text.includes('una') || text.includes('faces') || text.includes('niina')) return 'Maquiagem';
+      if (text.includes('limpeza') || text.includes('sabonete') || text.includes('esfoliante') || text.includes('gel de limpeza') || text.includes('demaquilante')) return 'Limpeza';
+      return 'Diversos';
+    }
+
     const SEASONAL_THEMES = {
       natal: {
         cssClass: '',
@@ -1997,8 +1986,7 @@
     function scrollCategoryCarousel(trackId, direction) {
       const track = document.getElementById(trackId);
       if (!track) return;
-      const step = 530;
-      track.scrollBy({ left: direction * step, behavior: 'smooth' });
+      track.scrollBy({ left: direction * 530, behavior: 'smooth' });
     }
 
     function selectQuickCategory(cat) {
@@ -2053,7 +2041,7 @@
       const kitsContainer = document.getElementById('kitsMarqueeContainer');
       const rawKits = allProducts.filter(p => {
         const text = normalizeText(`${p.product_name || ''} ${p.tbl_categories?.category_name || ''}`);
-        return text.includes('KIT');
+        return text.includes('kit');
       });
       const kits = shuffleArray(rawKits);
 
@@ -2069,15 +2057,17 @@
 
       const statusBar = document.getElementById('activeFilterStatus');
       const statusText = document.getElementById('activeFilterText');
-      if (selectedBrand || selectedSubcategory || searchTerm) {
-        const parts = [];
-        if (selectedBrand) parts.push(`Marca: ${selectedBrand}`);
-        if (selectedSubcategory) parts.push(`Categoria: ${selectedSubcategory}`);
-        if (searchTerm) parts.push(`Busca: "${searchTerm}"`);
-        statusText.textContent = `Filtro ativo – ${parts.join(' | ')}`;
-        statusBar.classList.add('visible');
-      } else {
-        statusBar.classList.remove('visible');
+      if (statusBar && statusText) {
+        if (selectedBrand || selectedSubcategory || searchTerm) {
+          const parts = [];
+          if (selectedBrand) parts.push(`Marca: ${selectedBrand}`);
+          if (selectedSubcategory) parts.push(`Categoria: ${selectedSubcategory}`);
+          if (searchTerm) parts.push(`Busca: "${searchTerm}"`);
+          statusText.textContent = `Filtro ativo – ${parts.join(' | ')}`;
+          statusBar.classList.add('visible');
+        } else {
+          statusBar.classList.remove('visible');
+        }
       }
 
       const baseFiltrada = sortProductsList(
@@ -2705,8 +2695,11 @@
         console.warn('Pedido encaminhado ao WhatsApp sem registro prévio na API:', e);
       }
 
-      const whatsappUrl = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
-      window.open(whatsappUrl, '_blank');
+      const encoded = encodeURIComponent(message);
+      document.getElementById('confirmWhatsAppLink1').href = `https://wa.me/${WHATSAPP_SP}?text=${encoded}`;
+      document.getElementById('confirmWhatsAppLink2').href = `https://wa.me/${WHATSAPP_PE}?text=${encoded}`;
+      toggleCart();
+      document.getElementById('confirmModal').classList.add('open');
     }
 
     initCustomerSession();
@@ -2714,3 +2707,5 @@
     updateCartUI();
     loadProducts();
   </script>
+</body>
+</html>
