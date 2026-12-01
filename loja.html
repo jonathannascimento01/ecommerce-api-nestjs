@@ -1566,20 +1566,17 @@
   <!-- Modal de Cadastro / Login do Cliente -->
   <div class="product-modal-overlay" id="authModal" onclick="if (event.target === this) closeAuthModal()">
     <div class="auth-modal-card">
-      <button class="product-modal-close" onclick="closeAuthModal()">&times;</button>
+      <button type="button" class="product-modal-close" onclick="closeAuthModal()">&times;</button>
       <h2>Identificação do Cliente</h2>
       <p>Informe seu e-mail para entrar rapidamente ou preencha seus dados uma única vez para liberar a finalização de pedidos.</p>
 
       <form onsubmit="saveCustomerProfile(event)">
-        <label class="field-label" for="regComplement">Complemento</label>
-        <input type="text" id="regComplement" class="customer-input" placeholder="Apto, bloco, casa, referência..." />
+        <label class="field-label" for="regEmail">E-mail *</label>
+        <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+          <input type="email" id="regEmail" class="customer-input" style="margin-bottom: 0;" placeholder="Ex: maria@email.com" required />
+          <button type="button" class="quick-login-btn" onclick="loginByEmail()">Já tenho cadastro</button>
+        </div>
 
-        <label style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 4px; font-size: 12px; color: var(--muted-forest); cursor: pointer; line-height: 1.4;">
-          <input type="checkbox" id="regMarketingOptIn" checked style="margin-top: 2px; accent-color: var(--boti-emerald); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;" />
-          <span>Quero receber novidades de ciclos, lançamentos e promoções sazonais da <strong>EFK Perfumaria</strong> pelo WhatsApp e E-mail.</span>
-        </label>
-
-        <button type="submit" class="checkout-btn" style="margin-top: 12px;">Salvar Cadastro e Entrar</button>
         <label class="field-label" for="regFullName">Nome e Sobrenome *</label>
         <input type="text" id="regFullName" class="customer-input" placeholder="Ex: Maria Silva" required />
 
@@ -1603,6 +1600,11 @@
 
         <label class="field-label" for="regComplement">Complemento</label>
         <input type="text" id="regComplement" class="customer-input" placeholder="Apto, bloco, casa, referência..." />
+
+        <label style="display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 4px; font-size: 12px; color: var(--muted-forest); cursor: pointer; line-height: 1.4;">
+          <input type="checkbox" id="regMarketingOptIn" checked style="margin-top: 2px; accent-color: var(--boti-emerald); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;" />
+          <span>Quero receber novidades de ciclos, lançamentos e promoções sazonais da <strong>EFK Perfumaria</strong> pelo WhatsApp e E-mail.</span>
+        </label>
 
         <button type="submit" class="checkout-btn" style="margin-top: 12px;">Salvar Cadastro e Entrar</button>
       </form>
