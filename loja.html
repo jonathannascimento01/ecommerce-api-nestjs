@@ -1882,31 +1882,6 @@
       if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
       return 'padrao';
     }
-
-    const NATAL_STYLES_CYCLE = [
-      { fxClass: '', iconLeft: '🎄', iconRight: '✨', title: 'Especial de Natal • Kits & Presentes', subtitle: '🎁 Kits Natalinos de diversas marcas ❄️', particleChar: '' },
-      { fxClass: 'natal-fx-snow', iconLeft: '❄️', iconRight: '⛄', title: 'Noite Mágica de Natal • Kits & Presentes', subtitle: '❄️ Presentes encantadores com entrega rápida 🎁', particleChar: '❄️' },
-      { fxClass: 'natal-fx-gold', iconLeft: '🌟', iconRight: '🔔', title: 'Natal Dourado EFK • Kits Exclusivos', subtitle: '✨ Perfumaria e cuidados para brilhar nas festas 🥂', particleChar: '✨' },
-      { fxClass: 'natal-fx-ruby', iconLeft: '🎅', iconRight: '🎁', title: 'Fábrica de Presentes • Especial de Natal', subtitle: '🎄 Escolha seu kit pronto ou monte o seu agora 🎀', particleChar: '⭐' },
-    ];
-
-    let natalEffectIndex = 0;
-
-    function renderNatalParticles(charSymbol) {
-      const layer = document.getElementById('natalParticlesLayer');
-      if (!layer) return;
-      if (!charSymbol) {
-        layer.innerHTML = '';
-        return;
-      }
-      layer.innerHTML = Array.from({ length: 16 }, (_, idx) => {
-        const leftPct = Math.round((idx / 16) * 96 + 2);
-        const duration = (4.5 + (idx % 5) * 1.1).toFixed(1);
-        const delay = ((idx % 6) * 0.7).toFixed(1);
-        const size = 12 + (idx % 4) * 3;
-        return '<span class="natal-particle" style="left:' + leftPct + '%; font-size:' + size + 'px; animation-duration:' + duration + 's; animation-delay:' + delay + 's;">' + charSymbol + '</span>';
-      }).join('');
-    }
     const NATAL_STYLES_CYCLE = [
       { fxClass: '', iconLeft: '🎄', iconRight: '✨', title: 'Especial de Natal • Kits & Presentes', subtitle: '🎁 Kits Natalinos de diversas marcas ❄️', particleChar: '' },
       { fxClass: 'natal-fx-snow', iconLeft: '❄️', iconRight: '⛄', title: 'Noite Mágica de Natal • Kits & Presentes', subtitle: '❄️ Presentes encantadores com entrega rápida 🎁', particleChar: '❄️' },
@@ -1977,6 +1952,7 @@
       natalEffectIndex = (natalEffectIndex + 1) % NATAL_STYLES_CYCLE.length;
       initSeasonalBanner();
     }, 60000);
+
 
 
     function shuffleArray(array) {
@@ -2817,4 +2793,5 @@
   </script>
 </body>
 </html>
+
 
