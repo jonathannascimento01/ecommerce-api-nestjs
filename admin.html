@@ -1405,54 +1405,100 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
     }
 
     initAdminSeasonalControls();
-      async function exportMarketingCSV(type) {
+      
+    async function exportMarketingCSV(type) {
       try {
-        let records = [];
+        const uniqueMap = new Map();
 
-        // Tenta coletar de variaveis globais ja carregadas no Admin (clientes ou pedidos)
-        if (typeof allCustomers !== 'undefined' && Array.isArray(allCustomers) && allCustomers.length > 0) {
-          records = allCustomers;
-        } else if (typeof customersList !== 'undefined' && Array.isArray(customersList) && customersList.length > 0) {
-          records = customersList;
-        } else if (typeof allOrders !== 'undefined' && Array.isArray(allOrders) && allOrders.length > 0) {
-          records = allOrders;
-        } else {
-          // Fallback: busca direto nas rotas da API do backend
+        function addContact(rawName, rawEmail, rawPhone, rawCity) {
+          const name = (rawName || 'Cliente EFK').toString().trim();
+          const email = (rawEmail || '').toString().trim().toLowerCase();
+          const digits = (rawPhone || '').toString().replace(/\D/g, '');
+          const phone = digits.length >= 10 && !digits.startsWith('55') ? '55' + digits : digits;
+          const city = (rawCity || '').toString().trim();
+          const validEmail = email.includes('@') ? email : '';
+          const validPhone = phone.length >= 10 ? phone : '';
+          if (!validEmail && !validPhone) return;
+
+          const key = validPhone || validEmail;
+          if (!uniqueMap.has(key)) {
+            uniqueMap.set(key, { name, email: validEmail, phone: validPhone, city });
+          } else {
+            const existing = uniqueMap.get(key);
+            if (!existing.email && validEmail) existing.email = validEmail;
+            if (!existing.phone && validPhone) existing.phone = validPhone;
+            if ((!existing.name || existing.name === 'Cliente EFK') && name) existing.name = name;
+          }
+        }
+
+        // 1. Le diretamente da tabela visivel na aba "Mala Direta & Campanhas" (respeita filtros e busca!)
+        const tableRows = document.querySelectorAll('table tbody tr');
+        tableRows.forEach((tr) => {
+          if (tr.offsetParent === null) return; // ignora linhas ocultas pelo filtro/busca
+          const cells = tr.querySelectorAll('td');
+          if (cells.length >= 3) {
+            const colName = cells[0].innerText.trim();
+            const colPhone = cells[1].innerText.trim();
+            const colEmail = cells[2].innerText.trim();
+            if (colPhone.replace(/\D/g, '').length >= 10 || colEmail.includes('@')) {
+              addContact(colName, colEmail, colPhone, '');
+            }
+          }
+        });
+
+        // 2. Complementa com variaveis globais do Admin (clientes, usuarios ou pedidos), caso existam
+        const candidateArrays = [
+          typeof marketingCustomers !== 'undefined' ? marketingCustomers : null,
+          typeof filteredCustomers !== 'undefined' ? filteredCustomers : null,
+          typeof allCustomers !== 'undefined' ? allCustomers : null,
+          typeof customers !== 'undefined' ? customers : null,
+          typeof orders !== 'undefined' ? orders : null,
+          typeof allOrders !== 'undefined' ? allOrders : null,
+        ];
+
+        if (uniqueMap.size === 0) {
+          candidateArrays.forEach((arr) => {
+            if (!Array.isArray(arr)) return;
+            arr.forEach((item) => {
+              const u = item.user || item.customer || item;
+              addContact(
+                u.name || u.customerName || u.nome || item.customerName,
+                u.email || u.customerEmail || item.customerEmail,
+                u.phone || u.whatsapp || u.celular || u.telefone || item.customerPhone || item.whatsapp,
+                u.city || u.cidade || ''
+              );
+            });
+          });
+        }
+
+        // 3. Fallback na API se ainda estiver vazio
+        if (uniqueMap.size === 0) {
           const token = localStorage.getItem('adminToken') || localStorage.getItem('token') || '';
           const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
-          const endpoints = ['/customers', '/users', '/orders'];
-          for (const ep of endpoints) {
+          for (const ep of ['/orders', '/users', '/customers']) {
             try {
               const res = await fetch(ep, { headers });
               if (res.ok) {
                 const data = await res.json();
                 const arr = Array.isArray(data) ? data : (data.data || data.items || []);
-                if (arr.length > 0) {
-                  records = arr;
-                  break;
-                }
+                arr.forEach((item) => {
+                  const u = item.user || item.customer || item;
+                  addContact(
+                    u.name || u.customerName || item.customerName,
+                    u.email || u.customerEmail || item.customerEmail,
+                    u.phone || u.whatsapp || item.customerPhone || item.whatsapp,
+                    u.city || ''
+                  );
+                });
+                if (uniqueMap.size > 0) break;
               }
             } catch (_) {}
           }
         }
 
-        // Normaliza e remove duplicados por e-mail ou telefone
-        const uniqueMap = new Map();
-        records.forEach((item) => {
-          const name = (item.name || item.customerName || item.nome || 'Cliente EFK').toString().trim();
-          const email = (item.email || item.customerEmail || '').toString().trim().toLowerCase();
-          const rawPhone = (item.phone || item.whatsapp || item.customerPhone || item.telefone || '').toString().replace(/\D/g, '');
-          const phone = rawPhone.length >= 10 && !rawPhone.startsWith('55') ? '55' + rawPhone : rawPhone;
-          const city = (item.city || item.cidade || item.state || '').toString().trim();
-          const key = email || phone || name;
-          if (key && !uniqueMap.has(key)) {
-            uniqueMap.set(key, { name, email, phone, city });
-          }
-        });
-
         const list = Array.from(uniqueMap.values());
         if (list.length === 0) {
-          alert('Nenhum cliente com e-mail ou telefone foi encontrado ainda na base para exportar.');
+          alert('Nenhum cliente com e-mail ou WhatsApp foi encontrado na tabela ou na base.');
           return;
         }
 
@@ -1460,42 +1506,40 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
         let fileName = '';
 
         if (type === 'contacts') {
-          // Formato compativel com Google Contatos / WhatsApp Broadcast
+          const validContacts = list.filter(c => c.phone);
+          if (validContacts.length === 0) {
+            alert('Nenhum cliente possui número de telefone/WhatsApp cadastrado.');
+            return;
+          }
           const rows = [['Name', 'Given Name', 'Phone 1 - Type', 'Phone 1 - Value', 'E-mail 1 - Type', 'E-mail 1 - Value', 'Notes']];
-          list.filter(c => c.phone).forEach((c) => {
+          validContacts.forEach((c) => {
             const firstName = c.name.split(' ')[0] || c.name;
-            const formattedPhone = '+' + c.phone;
             rows.push([
               '"' + c.name.replace(/"/g, '""') + '"',
               '"' + firstName.replace(/"/g, '""') + '"',
               'Mobile',
-              '"' + formattedPhone + '"',
+              '"+' + c.phone + '"',
               'Home',
               '"' + c.email + '"',
-              '"Cliente EFK Perfumaria' + (c.city ? ' - ' + c.city : '') + '"'
+              '"Cliente EFK Perfumaria"'
             ]);
           });
-          if (rows.length <= 1) {
-            alert('Nenhum cliente possui número de telefone/WhatsApp cadastrado.');
-            return;
-          }
           csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\r\n');
           fileName = 'efk_contatos_whatsapp_' + new Date().toISOString().slice(0, 10) + '.csv';
         } else {
-          // Formato E-mail Marketing (separado por ponto e virgula para Excel PT-BR)
-          const rows = [['Nome;Email;WhatsApp;Cidade']];
-          list.filter(c => c.email).forEach((c) => {
-            rows.push([
-              '"' + c.name.replace(/"/g, '""') + '";' +
-              '"' + c.email + '";' +
-              '"' + c.phone + '";' +
-              '"' + c.city.replace(/"/g, '""') + '"'
-            ]);
-          });
-          if (rows.length <= 1) {
+          const validEmails = list.filter(c => c.email);
+          if (validEmails.length === 0) {
             alert('Nenhum cliente possui e-mail cadastrado.');
             return;
           }
+          const rows = [['Nome;Email;WhatsApp']];
+          validEmails.forEach((c) => {
+            rows.push([
+              '"' + c.name.replace(/"/g, '""') + '";' +
+              '"' + c.email + '";' +
+              '"' + c.phone + '"'
+            ]);
+          });
           csvContent = '\uFEFF' + rows.join('\r\n');
           fileName = 'efk_email_marketing_' + new Date().toISOString().slice(0, 10) + '.csv';
         }
@@ -1511,10 +1555,12 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
         URL.revokeObjectURL(url);
       } catch (err) {
         console.error('Erro ao exportar CSV:', err);
-        alert('Não foi possível gerar o arquivo CSV. Verifique o console para detalhes.');
+        alert('Erro ao gerar planilha CSV: ' + err.message);
       }
     }
+
   </script>
 </body>
 </html>
+
 
