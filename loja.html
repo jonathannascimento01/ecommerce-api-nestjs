@@ -3781,7 +3781,10 @@
       const override = (localStorage.getItem('efk_seasonal_override') || 'auto').toLowerCase();
       let activeKey = 'padrao';
 
-      if (clsName.includes('blackfriday') || override === 'blackfriday') {
+      const isProgrammedNow = isSeasonalScheduleCurrentlyActive();
+      if (!isProgrammedNow && override === 'auto') {
+        activeKey = 'padrao';
+      } else if (clsName.includes('blackfriday') || override === 'blackfriday') {
         activeKey = 'blackfriday';
       } else if (clsName.includes('natal') || override.includes('natal')) {
         activeKey = 'natal';
@@ -3795,21 +3798,8 @@
         activeKey = 'namorados';
       } else if (clsName.includes('kits') || override === 'kits') {
         activeKey = 'kits';
-      } else {
-        // Verifica se existe agendamento ativo no admin para Kit Presentes
-        const armedAt = localStorage.getItem('efk_seasonal_armed_at') || '';
-        const startDate = localStorage.getItem('efk_seasonal_start_date') || '';
-        const endDate = localStorage.getItem('efk_seasonal_end_date') || '';
-        if (armedAt && startDate && endDate) {
-          const startTime = localStorage.getItem('efk_seasonal_start_time') || '00:00';
-          const endTime = localStorage.getItem('efk_seasonal_end_time') || '23:59';
-          const now = Date.now();
-          const sObj = new Date(startDate + 'T' + startTime + ':00');
-          const eObj = new Date(endDate + 'T' + endTime + ':00');
-          if (!isNaN(sObj.getTime()) && !isNaN(eObj.getTime()) && now >= sObj.getTime() && now <= eObj.getTime()) {
-            activeKey = 'kits';
-          }
-        }
+      } else if (isProgrammedNow) {
+        activeKey = 'kits';
       }
 
       // Sincroniza classe theme-* no body para que todas as regras antigas e novas fiquem 100% alinhadas
@@ -3867,6 +3857,7 @@
   </script>
 </body>
 </html>
+
 
 
 
