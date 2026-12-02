@@ -496,10 +496,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </div>
 
   <script>
-    const API_BASE_URL =
-      window.location.protocol === 'file:'
-        ? 'http://127.0.0.1:4000'
-        : window.location.origin;
+    const API_BASE_URL = (window.location.hostname === 'efk-perfumaria.onrender.com') ? window.location.origin : 'https://efk-perfumaria.onrender.com';
 
     const API_URL = `${API_BASE_URL}/products`;
     let allOrders = [];
@@ -1384,6 +1381,17 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       const now = new Date();
       const defaultDate = now.toISOString().split('T')[0];
       const defaultTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    function detectSeasonFromDate(dateObj) {
+      const month = dateObj.getMonth() + 1;
+      const day = dateObj.getDate();
+      if ((month === 11 && day >= 28) || (month === 12 && day <= 25)) return 'natal';
+      if ((month === 12 && day >= 26) || (month === 1 && day <= 20)) return 'reveillon';
+      if (month === 5 && day <= 15) return 'maes';
+      if (month === 6 && day <= 13) return 'namorados';
+      if (month === 8 && day <= 15) return 'pais';
+      if (month === 11 && day >= 15 && day <= 27) return 'blackfriday';
+      return 'padrao';
+    }
 
       function initSeasonalBanner() {
       const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
@@ -1799,6 +1807,11 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
+
+
+
+
 
 
 

@@ -1775,11 +1775,11 @@
   </div>
 
   <script>
-    const API_BASE_URL = window.location.origin;
+    const API_BASE_URL = (window.location.hostname === 'efk-perfumaria.onrender.com') ? window.location.origin : 'https://efk-perfumaria.onrender.com';
     const PRODUCTS_API_URL = `${API_BASE_URL}/products`;
     const ORDERS_API_URL = `${API_BASE_URL}/orders`;
     const WHATSAPP_SP = '5511999999999';
-    const WHATSAPP_PE = 'SEU_NUMERO_COM_55_E_DDD9';
+    const WHATSAPP_PE = '5581997422792';
     const CUSTOMER_STORAGE_KEY = 'efk_logged_customer_v1';
     const CUSTOMER_PROFILES_DB_KEY = 'efk_customer_profiles_v1';
 
@@ -2865,6 +2865,10 @@
   </script>
 </body>
 </html>
+
+
+
+
 
 
 
