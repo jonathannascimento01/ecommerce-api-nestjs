@@ -1437,6 +1437,246 @@
       border-color: #ff007f !important;
       box-shadow: 0 16px 34px rgba(255, 0, 127, 0.36) !important;
     }
+      /* === AJUSTE TOPO (PERFIL + SACOLA) NO TEMA BLACK FRIDAY === */
+    body.theme-blackfriday header button:has(#headerAuthText),
+    body.theme-blackfriday header .auth-btn,
+    body.theme-blackfriday header .user-btn {
+      background: linear-gradient(135deg, #14141c 0%, #3b0722 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #ff007f !important;
+      box-shadow: 0 0 14px rgba(255, 0, 127, 0.38) !important;
+    }
+    body.theme-blackfriday header button:has(#headerAuthText) svg,
+    body.theme-blackfriday header .auth-btn svg {
+      stroke: #ff4da6 !important;
+      color: #ff4da6 !important;
+    }
+    body.theme-blackfriday header .bag-btn {
+      background: linear-gradient(135deg, #14141c 0%, #3b0722 100%) !important;
+      border: 1.5px solid #ff007f !important;
+      box-shadow: 0 0 16px rgba(255, 0, 127, 0.45) !important;
+    }
+    body.theme-blackfriday header .bag-btn svg {
+      stroke: #ffffff !important;
+    }
+    body.theme-blackfriday header .bag-count {
+      background: #ff007f !important;
+      color: #ffffff !important;
+      border: 1.5px solid #0b0b0f !important;
+      box-shadow: 0 2px 8px rgba(255, 0, 127, 0.65) !important;
+    }
+
+    /* === BOTAO TABLOIDE NO BANNER BLACK FRIDAY === */
+    button.bf-hero-badge {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    button.bf-hero-badge:hover {
+      transform: translateY(-2px) scale(1.02);
+      background: linear-gradient(135deg, #180812 0%, #520930 100%);
+      box-shadow: 0 6px 24px rgba(255, 0, 127, 0.72);
+    }
+
+    /* === MODAL OVERLAY: TABLOIDE DIGITAL INTERATIVO BLACK FRIDAY === */
+    .bf-tabloide-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(5, 5, 8, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .bf-tabloide-overlay.open {
+      display: flex;
+    }
+    .bf-tabloide-sheet {
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      border: 2px solid #ff007f;
+      box-shadow: 0 24px 60px rgba(255, 0, 127, 0.42), 0 0 40px rgba(0, 0, 0, 0.9);
+      background-color: #0b0b0f;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(255, 0, 127, 0.28), transparent 46%),
+        radial-gradient(circle at 85% 90%, rgba(255, 0, 127, 0.24), transparent 50%),
+        linear-gradient(180deg, rgba(10, 10, 14, 0.84) 0%, rgba(28, 6, 18, 0.90) 55%, rgba(10, 10, 14, 0.95) 100%),
+        url('assets/banner-black-friday.jpg');
+      background-size: cover;
+      background-position: center top;
+      padding: 22px 24px 26px;
+      color: #ffffff;
+      position: relative;
+    }
+    .bf-tabloide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px solid rgba(255, 0, 127, 0.45);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    .bf-tabloide-title-wrap h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(255, 0, 127, 0.55);
+    }
+    .bf-tabloide-title-wrap h3 span {
+      color: #ff2e93;
+    }
+    .bf-tabloide-title-wrap p {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: #fbcfe8;
+    }
+    .bf-tabloide-close {
+      background: rgba(15, 15, 22, 0.92);
+      color: #ffffff;
+      border: 1.5px solid #ff007f;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bf-tabloide-close:hover {
+      background: #ff007f;
+    }
+    .bf-tabloide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .bf-tabloide-card {
+      background: rgba(16, 16, 22, 0.92);
+      border: 1.5px solid rgba(255, 0, 127, 0.55);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+    .bf-tabloide-card:hover {
+      transform: translateY(-3px);
+      border-color: #ff2e93;
+      box-shadow: 0 14px 28px rgba(255, 0, 127, 0.35);
+    }
+    .bf-tabloide-tag {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      background: #ff007f;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .bf-tabloide-img-box {
+      width: 100%;
+      height: 130px;
+      background: #ffffff;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .bf-tabloide-img-box img {
+      max-width: 100%;
+      max-height: 112px;
+      object-fit: contain;
+    }
+    .bf-tabloide-brand {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ff4da6;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .bf-tabloide-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin: 4px 0 8px;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 34px;
+    }
+    .bf-tabloide-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 10px;
+    }
+    .bf-tabloide-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .bf-tabloide-buy-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #ff007f 0%, #b8005c 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .bf-tabloide-buy-btn:hover {
+      filter: brightness(1.1);
+    }
+    .bf-tabloide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 0, 127, 0.35);
+      padding-top: 14px;
+    }
+    .bf-tabloide-nav-btn {
+      background: rgba(18, 18, 26, 0.95);
+      color: #ffffff;
+      border: 1.5px solid #ff007f;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bf-tabloide-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .bf-tabloide-page-info {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fbcfe8;
+    }
   </style>
 </head>
 <body>
@@ -1544,7 +1784,7 @@
   <main class="main-container">
   <div class="bf-hero-wallpaper-banner" id="bfHeroBanner">
     <img src="assets/banner-black-friday.jpg" alt="Black Friday EFK Perfumaria e Cosméticos" />
-    <div class="bf-hero-badge"><span>BLACK FRIDAY EFK</span> • Perfumaria & Cosméticos com Ofertas Especiais</div>
+    <button type="button" class="bf-hero-badge" onclick="openBfTabloideModal()"><span>BLACK FRIDAY EFK</span> • PERFUMARIA &amp; COSMÉTICOS COM OFERTAS ESPECIAIS ↗</button>
   </div>
     <!-- ZONA 1 SAZONAL DINÂMICA -->
     <section class="featured-kits-section" id="seasonalBannerSection">
@@ -2976,8 +3216,125 @@
     updateCartUI();
     loadProducts();
   </script>
+  <!-- MODAL OVERLAY: TABLOIDE DIGITAL BLACK FRIDAY -->
+  <div class="bf-tabloide-overlay" id="bfTabloideOverlay" onclick="if (event.target === this) closeBfTabloideModal()">
+    <div class="bf-tabloide-sheet">
+      <div class="bf-tabloide-header">
+        <div class="bf-tabloide-title-wrap">
+          <h3>🛍️ TABLOIDE DIGITAL <span>BLACK FRIDAY EFK</span></h3>
+          <p>Folheie as ofertas selecionadas e clique em <strong>+ Escolher</strong> para adicionar direto à sua sacola</p>
+        </div>
+        <button type="button" class="bf-tabloide-close" onclick="closeBfTabloideModal()">✕ Fechar Tabloide</button>
+      </div>
+
+      <div class="bf-tabloide-grid" id="bfTabloideGrid"></div>
+
+      <div class="bf-tabloide-footer">
+        <button type="button" class="bf-tabloide-nav-btn" id="bfTabloidePrevBtn" onclick="changeBfTabloidePage(-1)">◀ Página Anterior</button>
+        <span class="bf-tabloide-page-info" id="bfTabloidePageInfo">Página 1 de 2 • 10 Ofertas Selecionadas</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="bf-tabloide-nav-btn" onclick="openBfTabloideModal(true)">🔄 Sortear Outras Ofertas</button>
+          <button type="button" class="bf-tabloide-nav-btn" id="bfTabloideNextBtn" onclick="changeBfTabloidePage(1)">Próxima Página ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let bfTabloideItems = [];
+    let bfTabloidePage = 0;
+    const BF_TABLOIDE_PER_PAGE = 5;
+
+    function buildDiverseTabloideItems() {
+      const inStock = (Array.isArray(allProducts) ? allProducts : []).filter(p => (p.tbl_stock?.quantity ?? 0) > 0);
+      if (inStock.length === 0) return [];
+
+      // Agrupa por marca para garantir diversidade entre Natura, O Boticario, Eudora, Avon e Diversos
+      const byBrand = {};
+      shuffleArray(inStock).forEach(p => {
+        const b = (typeof getProductBrand === 'function' ? getProductBrand(p) : 'Diversos') || 'Diversos';
+        if (!byBrand[b]) byBrand[b] = [];
+        byBrand[b].push(p);
+      });
+
+      const picked = [];
+      const brandKeys = Object.keys(byBrand);
+      let round = 0;
+      while (picked.length < 10 && round < 12) {
+        for (const b of brandKeys) {
+          if (picked.length >= 10) break;
+          if (byBrand[b][round]) picked.push(byBrand[b][round]);
+        }
+        round++;
+      }
+      return picked;
+    }
+
+    function openBfTabloideModal(forceRefresh = false) {
+      if (forceRefresh || bfTabloideItems.length === 0) {
+        bfTabloideItems = buildDiverseTabloideItems();
+        bfTabloidePage = 0;
+      }
+      renderBfTabloidePage();
+      const overlay = document.getElementById('bfTabloideOverlay');
+      if (overlay) overlay.classList.add('open');
+    }
+
+    function closeBfTabloideModal() {
+      const overlay = document.getElementById('bfTabloideOverlay');
+      if (overlay) overlay.classList.remove('open');
+    }
+
+    function changeBfTabloidePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(bfTabloideItems.length / BF_TABLOIDE_PER_PAGE));
+      bfTabloidePage = Math.min(totalPages - 1, Math.max(0, bfTabloidePage + delta));
+      renderBfTabloidePage();
+    }
+
+    function renderBfTabloidePage() {
+      const grid = document.getElementById('bfTabloideGrid');
+      const pageInfo = document.getElementById('bfTabloidePageInfo');
+      const prevBtn = document.getElementById('bfTabloidePrevBtn');
+      const nextBtn = document.getElementById('bfTabloideNextBtn');
+      if (!grid) return;
+
+      if (bfTabloideItems.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:32px; color:#fbcfe8;">Carregando ofertas do catálogo...</div>';
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(bfTabloideItems.length / BF_TABLOIDE_PER_PAGE));
+      const start = bfTabloidePage * BF_TABLOIDE_PER_PAGE;
+      const slice = bfTabloideItems.slice(start, start + BF_TABLOIDE_PER_PAGE);
+
+      grid.innerHTML = slice.map(p => {
+        const brand = typeof getProductBrand === 'function' ? getProductBrand(p) : '';
+        const imgUrl = typeof resolveSafeImageUrl === 'function' ? resolveSafeImageUrl(p) : (p.image_url || '');
+        const priceFmt = Number(p.price || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        return '<div class="bf-tabloide-card">' +
+          '<span class="bf-tabloide-tag">Black Friday</span>' +
+          '<div class="bf-tabloide-img-box" onclick="closeBfTabloideModal(); openProductModal(' + p.product_id + ')">' +
+            '<img src="' + imgUrl + '" alt="' + (p.product_name || '') + '" />' +
+          '</div>' +
+          '<div>' +
+            '<div class="bf-tabloide-brand">' + brand + '</div>' +
+            '<div class="bf-tabloide-name" title="' + (p.product_name || '') + '">' + (p.product_name || '') + '</div>' +
+            '<div class="bf-tabloide-price">' + priceFmt + '</div>' +
+          '</div>' +
+          '<div class="bf-tabloide-actions">' +
+            '<button type="button" class="bf-tabloide-buy-btn" onclick="addToCart(' + p.product_id + '); this.textContent=\'✓ Na Sacola!\'; setTimeout(() => this.textContent=\'+ Escolher\', 1100);">+ Escolher</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      if (pageInfo) pageInfo.textContent = 'Página ' + (bfTabloidePage + 1) + ' de ' + totalPages + ' • ' + bfTabloideItems.length + ' Ofertas em Destaque';
+      if (prevBtn) prevBtn.disabled = bfTabloidePage === 0;
+      if (nextBtn) nextBtn.disabled = bfTabloidePage >= totalPages - 1;
+    }
+  </script>
 </body>
 </html>
+
 
 
 
