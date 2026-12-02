@@ -2976,25 +2976,9 @@
     updateCartUI();
     loadProducts();
   </script>
-  <script>
-    (function syncBodySeasonalTheme() {
-      function applyBodyClass() {
-        const sec = document.getElementById('seasonalBannerSection');
-        if (!sec) return;
-        const isBF = sec.classList.contains('theme-blackfriday');
-        document.body.classList.toggle('theme-blackfriday', isBF);
-      }
-      document.addEventListener('DOMContentLoaded', () => {
-        applyBodyClass();
-        const sec = document.getElementById('seasonalBannerSection');
-        if (sec && window.MutationObserver) {
-          new MutationObserver(applyBodyClass).observe(sec, { attributes: true, attributeFilter: ['class'] });
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
+
 
 
 
