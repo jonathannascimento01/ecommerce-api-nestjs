@@ -612,7 +612,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
 
     async function submitOrderStatusUpdate(orderId, status, cancellationReason) {
       try {
-        const res = await fetch(`${API_BASE_URL}/orders/${orderId}/status`, {
+        const res = await fetch(`${API_BASE_URL}/products/orders/${orderId}/status`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -679,7 +679,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
 
     async function loadOrders() {
       try {
-        const res = await fetch(`${API_BASE_URL}/orders`);
+        const res = await fetch(`${API_BASE_URL}/products/orders`);
         if (!res.ok) throw new Error('Falha ao buscar pedidos');
         const data = await res.json();
         allOrders = Array.isArray(data) ? data : (data.orders || data.data || []);
@@ -1807,6 +1807,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
 
 
 
