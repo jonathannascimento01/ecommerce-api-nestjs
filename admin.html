@@ -323,6 +323,7 @@
           <button type="button" class="brand-btn" onclick="setBrandFilter('AVON', this)">Avon</button>
           <button type="button" class="brand-btn" onclick="setBrandFilter('OUTRAS', this)">Outras</button>
           <button type="button" class="brand-btn" style="border-color:#ff007f; color:#be185d;" onclick="setBrandFilter('PROMOCAO', this)">🔥 Em Promoção</button>
+          <button type="button" class="brand-btn" style="border-color:#dc2626; color:#b91c1c; background:#fef2f2;" onclick="clearAllPromotionsNow(false)">🧹 Desmarcar Promoções</button>
         </div>
         <div class="search-box">
           <input type="text" id="searchProduct" class="search-input" placeholder="Buscar produto ou SKU..." oninput="renderStockTable()" />
@@ -1029,6 +1030,48 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
         btn.textContent = 'Salvar Alterações';
       }
     }
+
+    async function clearAllPromotionsNow(isAutoExpired = false) {
+      if (!isAutoExpired) {
+        const ok = confirm('Deseja desmarcar TODOS os produtos atualmente em promoção?');
+        if (!ok) return;
+      }
+      try {
+        const res = await fetch(`${API_URL}/promotions/clear`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+          await loadStock();
+          const fb = document.getElementById('adminSeasonalFeedback');
+          if (fb && isAutoExpired) {
+            fb.textContent = '⏰ Programação encerrada! Todos os produtos marcados em promoção foram desmarcados automaticamente.';
+          } else if (!isAutoExpired) {
+            alert(data.message || 'Todos os produtos foram desmarcados da promoção.');
+          }
+        }
+      } catch (err) {
+        if (!isAutoExpired) alert('Erro de conexão ao desmarcar promoções.');
+      }
+    }
+
+    // Monitora a cada 5s se a Data/Hora de Encerrar da programacao venceu para desmarcar os produtos automaticamente
+    setInterval(async () => {
+      const endDate = localStorage.getItem('efk_seasonal_end_date') || '';
+      const endTime = localStorage.getItem('efk_seasonal_end_time') || '';
+      const armedAt = localStorage.getItem('efk_seasonal_armed_at') || '';
+      if (!endDate || !endTime || !armedAt) return;
+
+      const endObj = new Date(`${endDate}T${endTime}:00`);
+      if (isNaN(endObj.getTime())) return;
+
+      const lastClearedKey = `efk_promos_cleared_${armedAt}_${endDate}_${endTime}`;
+      if (Date.now() >= endObj.getTime() && !localStorage.getItem(lastClearedKey)) {
+        localStorage.setItem(lastClearedKey, '1');
+        await clearAllPromotionsNow(true);
+      }
+    }, 5000);
 
     async function handlePromoCheckbox(productId, isChecked) {
       const product = allProducts.find(p => String(p.product_id) === String(productId));
@@ -2084,6 +2127,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
 
 
 

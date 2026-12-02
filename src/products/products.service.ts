@@ -484,6 +484,29 @@ export class ProductsService {
     }
   }
 
+  async clearAllPromotions() {
+    try {
+      const result = await this.prisma.tbl_products.updateMany({
+        where: {
+          promotional_price: { not: null },
+        },
+        data: {
+          promotional_price: null,
+        },
+      });
+      return {
+        success: true,
+        clearedCount: result.count,
+        message: `${result.count} produto(s) desmarcado(s) da promoção com sucesso!`,
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: `Erro ao limpar promoções: ${error.message}`,
+      };
+    }
+  }
+
   async updateProductDetails(
     productId: number,
     payload: {
@@ -824,4 +847,5 @@ export class ProductsService {
     }
   }
 }
+
 

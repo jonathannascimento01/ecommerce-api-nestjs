@@ -3336,6 +3336,26 @@
     }
   </script>
   <script>
+    // Garante que se a programacao encerrar com a vitrine aberta, os produtos em promocao sejam desmarcados automaticamente
+    setInterval(async () => {
+      const endDate = localStorage.getItem('efk_seasonal_end_date') || '';
+      const endTime = localStorage.getItem('efk_seasonal_end_time') || '';
+      const armedAt = localStorage.getItem('efk_seasonal_armed_at') || '';
+      if (!endDate || !endTime || !armedAt) return;
+
+      const endObj = new Date(`${endDate}T${endTime}:00`);
+      if (isNaN(endObj.getTime())) return;
+
+      const lastClearedKey = `efk_promos_cleared_${armedAt}_${endDate}_${endTime}`;
+      if (Date.now() >= endObj.getTime() && !localStorage.getItem(lastClearedKey)) {
+        localStorage.setItem(lastClearedKey, '1');
+        try {
+          await fetch(`${API_BASE_URL}/products/promotions/clear`, { method: 'POST' });
+          if (typeof loadProducts === 'function') await loadProducts();
+        } catch (_) {}
+      }
+    }, 5000);
+
     function getEffectiveProductPrice(product) {
       const base = Number(product?.price || 0);
       const promo = Number(product?.promotional_price || 0);
@@ -3412,6 +3432,7 @@
   </script>
 </body>
 </html>
+
 
 
 

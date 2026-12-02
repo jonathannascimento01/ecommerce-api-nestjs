@@ -62,6 +62,11 @@ export class ProductsController {
     );
   }
 
+  @Post('promotions/clear')
+  async clearAllPromotions() {
+    return await this.productsService.clearAllPromotions();
+  }
+
   @Patch(':id')
   async updateProductDetails(
     @Param('id') id: string,
@@ -95,3 +100,4 @@ export class ProductsController {
     return await this.productsService.importFromExcel(file.buffer);
   }
 }
+
