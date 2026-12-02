@@ -2048,6 +2048,8 @@
     }
 
     function resolveActiveSeasonalTheme() {
+      const urlThemeParam = new URLSearchParams(window.location.search).get('tema');
+      if (urlThemeParam && SEASONAL_THEMES[urlThemeParam]) return urlThemeParam;
       const savedMode = localStorage.getItem('efk_seasonal_mode') || 'auto';
       const savedDate = localStorage.getItem('efk_seasonal_date') || '';
       const savedTime = localStorage.getItem('efk_seasonal_time') || '';
@@ -2094,6 +2096,7 @@
       }
 
       const themeKey = resolveActiveSeasonalTheme();
+      document.body.classList.toggle('theme-blackfriday', themeKey === 'blackfriday');
       const renderKey = themeKey === 'natal' ? ('natal-' + natalEffectIndex) : themeKey;
       if (renderKey === lastAppliedRenderKey) return;
       lastAppliedRenderKey = renderKey;
@@ -2992,6 +2995,7 @@
   </script>
 </body>
 </html>
+
 
 
 
