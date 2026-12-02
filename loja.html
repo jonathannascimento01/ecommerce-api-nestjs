@@ -2805,7 +2805,7 @@
         .join('\n');
 
       const giftLine = gift.price > 0
-        ? `\n🎁 *Embalagem:* ${gift.label} (${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
+        ? `\n🎁\u{1F381} *Embalagem:* ${gift.label} (${gift.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`
         : '';
 
       const cardLine = customKitCardNote
@@ -2816,13 +2816,13 @@
 
       const message =
         `Olá, *EFK Perfumaria e Cosmético*! Gostaria de finalizar meu pedido:\n\n` +
-        `👤 *Cliente:* ${loggedCustomer.fullName}\n` +
-        `📱 *WhatsApp:* ${loggedCustomer.phone}\n` +
-        `📧 *E-mail:* ${loggedCustomer.email}\n` +
-        `📍 *Entrega:* ${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` (${loggedCustomer.complement})` : ''} - CEP: ${loggedCustomer.cep}\n\n` +
-        `🛍️ *Itens do Pedido:*\n${itemsText}${giftLine}${cardLine}\n\n` +
-        `💳 *Pagamento:* ${paymentLabel}\n` +
-        `💰 *Total:* *${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}*${notesLine}`;
+        `👤\u{1F464} *Cliente:* ${loggedCustomer.fullName}\n` +
+        `📱\u{1F4F1} *WhatsApp:* ${loggedCustomer.phone}\n` +
+        `📧\u{1F4E7} *E-mail:* ${loggedCustomer.email}\n` +
+        `📍\u{1F4CD} *Entrega:* ${loggedCustomer.address}${loggedCustomer.number ? `, Nº ${loggedCustomer.number}` : ''}${loggedCustomer.complement ? ` (${loggedCustomer.complement})` : ''} - CEP: ${loggedCustomer.cep}\n\n` +
+        `🛍️\u{1F6CD}\u{FE0F} *Itens do Pedido:*\n${itemsText}${giftLine}${cardLine}\n\n` +
+        `💳\u{1F4B3} *Pagamento:* ${paymentLabel}\n` +
+        `💰\u{1F4B0} *Total:* *${finalTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}*${notesLine}`;
 
       try {
         await fetch(ORDERS_API_URL, {
@@ -2865,6 +2865,7 @@
   </script>
 </body>
 </html>
+
 
 
 
