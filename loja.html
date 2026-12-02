@@ -1372,12 +1372,40 @@
     body.theme-padrao .bf-hero-wallpaper-banner, body.theme-natal .bf-hero-wallpaper-banner, body.theme-reveillon .bf-hero-wallpaper-banner, body.theme-maes .bf-hero-wallpaper-banner, body.theme-pais .bf-hero-wallpaper-banner, body.theme-namorados .bf-hero-wallpaper-banner, body.theme-blackfriday .bf-hero-wallpaper-banner {
       display: block;
     }
+    .bf-hero-wallpaper-banner {
+      height: 360px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background-size: cover !important;
+      background-position: center center !important;
+    }
+    .bf-hero-wallpaper-banner::before {
+      content: "";
+      position: absolute;
+      inset: -16px;
+      background-image: inherit;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px) brightness(0.62);
+      z-index: 0;
+    }
     .bf-hero-wallpaper-banner img {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-height: 330px;
-      object-fit: cover;
-      object-position: center;
+      height: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      object-position: center center;
       display: block;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
+    }
+    .bf-hero-wallpaper-banner.is-wide-banner img {
+      object-fit: cover;
+    }
+    .bf-hero-badge {
+      z-index: 2 !important;
     }
     .bf-hero-badge {
       position: absolute;
@@ -3749,23 +3777,30 @@
       const section = document.getElementById('seasonalBannerSection');
       if (!section) return;
 
+      const clsName = (section.className || '').toLowerCase();
+      const override = (localStorage.getItem('efk_seasonal_override') || 'auto').toLowerCase();
       let activeKey = 'padrao';
-      for (const k of ['blackfriday', 'natal', 'reveillon', 'maes', 'pais', 'namorados', 'kits']) {
-        if (section.classList.contains('theme-' + k)) {
-          activeKey = k;
-          break;
-        }
-      }
 
-      // Se o carrossel estiver com tema 'padrao', verifica se existe programacao/override explicito para 'Kit Presentes'
-      if (activeKey === 'padrao' && section.classList.contains('theme-padrao')) {
-        const override = localStorage.getItem('efk_seasonal_override') || 'auto';
+      if (clsName.includes('blackfriday') || override === 'blackfriday') {
+        activeKey = 'blackfriday';
+      } else if (clsName.includes('natal') || override.includes('natal')) {
+        activeKey = 'natal';
+      } else if (clsName.includes('reveillon') || clsName.includes('verao') || override.includes('reveillon')) {
+        activeKey = 'reveillon';
+      } else if (clsName.includes('maes') || override.includes('maes')) {
+        activeKey = 'maes';
+      } else if (clsName.includes('pais') || override.includes('pais')) {
+        activeKey = 'pais';
+      } else if (clsName.includes('namorados') || override.includes('namorados')) {
+        activeKey = 'namorados';
+      } else if (clsName.includes('kits') || override === 'kits' || override === 'padrao') {
+        activeKey = 'kits';
+      } else {
+        // Verifica se existe agendamento ativo no admin para Kit Presentes
         const armedAt = localStorage.getItem('efk_seasonal_armed_at') || '';
         const startDate = localStorage.getItem('efk_seasonal_start_date') || '';
         const endDate = localStorage.getItem('efk_seasonal_end_date') || '';
-        if (override === 'padrao' || override === 'kits') {
-          activeKey = 'kits';
-        } else if (armedAt && startDate && endDate) {
+        if (armedAt && startDate && endDate) {
           const startTime = localStorage.getItem('efk_seasonal_start_time') || '00:00';
           const endTime = localStorage.getItem('efk_seasonal_end_time') || '23:59';
           const now = Date.now();
@@ -3796,9 +3831,11 @@
       document.body.classList.add('efk-dynamic-theme');
       document.body.style.setProperty('background-image', wp.pageOverlay + ', url("' + wp.img + '")', 'important');
 
-      // 3. Atualiza o Banner Hero e o Botao de Promocao/Tabloide
+      // 3. Atualiza o Banner Hero (com fundo preenchido e imagem principal nitida sem cortes)
       const heroBanner = document.querySelector('.bf-hero-wallpaper-banner');
       if (heroBanner) {
+        heroBanner.style.backgroundImage = 'url("' + wp.img + '")';
+        heroBanner.classList.toggle('is-wide-banner', activeKey === 'blackfriday');
         const heroImg = heroBanner.querySelector('img');
         if (heroImg) {
           if (heroImg.getAttribute('src') !== wp.img) heroImg.setAttribute('src', wp.img);
@@ -3830,6 +3867,7 @@
   </script>
 </body>
 </html>
+
 
 
 
