@@ -239,6 +239,10 @@
       <input type="time" id="adminSeasonalEndTime" onchange="saveAdminSeasonalConfig()" style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #fca5a5; font-size: 13px; color: #1e293b; background: #fff5f5;" />
     </div>
 
+    <button type="button" id="btnStartSeasonalSchedule" onclick="startAdminSeasonalSchedule()" style="padding: 9px 16px; border-radius: 8px; border: none; background: linear-gradient(135deg, #ff007f 0%, #b8005c 100%); color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(255, 0, 127, 0.32);">
+      🚀 Startar Programação
+    </button>
+
     <button type="button" onclick="resetAdminSeasonalConfig()" style="padding: 9px 16px; border-radius: 8px; border: none; background: #007A4D; color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer;">
       Usar Agora (Hoje)
     </button>
@@ -1427,6 +1431,47 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
     // Reavalia automaticamente a cada 30 segundos caso ocorra virada de horário com a loja aberta
     setInterval(initSeasonalBanner, 30000);    }
 
+    function startAdminSeasonalSchedule() {
+      const modeEl = document.getElementById('adminSeasonalMode');
+      const dateEl = document.getElementById('adminSeasonalDate');
+      const timeEl = document.getElementById('adminSeasonalTime');
+      const endDateEl = document.getElementById('adminSeasonalEndDate');
+      const endTimeEl = document.getElementById('adminSeasonalEndTime');
+      const badgeEl = document.getElementById('adminSeasonalActiveBadge');
+      const fb = document.getElementById('adminSeasonalFeedback');
+
+      const mode = modeEl ? modeEl.value : 'auto';
+      const startDate = dateEl ? dateEl.value : '';
+      const startTime = (timeEl && timeEl.value) ? timeEl.value : '00:00';
+      const endDate = endDateEl ? endDateEl.value : '';
+      const endTime = (endTimeEl && endTimeEl.value) ? endTimeEl.value : '23:59';
+
+      localStorage.setItem('efk_seasonal_mode', mode);
+      if (startDate) localStorage.setItem('efk_seasonal_date', startDate); else localStorage.removeItem('efk_seasonal_date');
+      if (startTime) localStorage.setItem('efk_seasonal_time', startTime); else localStorage.removeItem('efk_seasonal_time');
+      if (endDate) localStorage.setItem('efk_seasonal_end_date', endDate); else localStorage.removeItem('efk_seasonal_end_date');
+      if (endTime) localStorage.setItem('efk_seasonal_end_time', endTime); else localStorage.removeItem('efk_seasonal_end_time');
+      localStorage.setItem('efk_seasonal_armed_at', String(Date.now()));
+
+      const now = new Date();
+      const startObj = startDate ? new Date(startDate + 'T' + startTime + ':00') : null;
+      const isFuture = startObj && !isNaN(startObj.getTime()) && now < startObj;
+
+      if (badgeEl) {
+        badgeEl.textContent = isFuture ? '⏳ Programação Armazenada' : '🚀 Programação Ativa';
+        badgeEl.style.background = isFuture ? '#FEF3C7' : '#FCE7F3';
+        badgeEl.style.color = isFuture ? '#92400E' : '#BE185D';
+      }
+      if (fb) {
+        const themeLabel = modeEl ? modeEl.options[modeEl.selectedIndex].text : mode;
+        const inicioTxt = startDate ? (startDate.split('-').reverse().join('/') + ' às ' + startTime) : 'imediatamente';
+        const fimTxt = endDate ? (' até ' + endDate.split('-').reverse().join('/') + ' às ' + endTime) : ' (sem data de encerramento)';
+        fb.textContent = isFuture
+          ? '⏳ Agendado! O tema "' + themeLabel + '" entrará automaticamente em ' + inicioTxt + fimTxt + '.'
+          : '🚀 Programação startada! O tema "' + themeLabel + '" já está ativo na vitrine (' + inicioTxt + fimTxt + ').';
+      }
+    }
+
     function resetAdminSeasonalConfig() {
       localStorage.setItem('efk_seasonal_mode', 'auto');
       localStorage.removeItem('efk_seasonal_date');
@@ -1908,6 +1953,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
 
 
 
