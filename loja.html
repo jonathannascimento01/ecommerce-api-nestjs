@@ -1771,6 +1771,20 @@
       background-attachment: fixed !important;
     }
 
+        body.efk-dynamic-theme header {
+      background: linear-gradient(90deg, var(--efk-bg-solid) 0%, var(--efk-grad-start) 50%, var(--efk-bg-solid) 100%) !important;
+      border-bottom: 1.5px solid var(--efk-accent) !important;
+    }
+    body.efk-dynamic-theme header nav a,
+    body.efk-dynamic-theme header .nav-link,
+    body.efk-dynamic-theme header button {
+      color: #f8fafc !important;
+    }
+    body.efk-dynamic-theme header .logo-box,
+    body.efk-dynamic-theme header img[alt*="EFK"] {
+      border-color: var(--efk-accent) !important;
+    }
+
     /* Botoes da barra superior (Identificacao do cliente e Sacola) */
     body.efk-dynamic-theme header button:has(#headerAuthText),
     body.efk-dynamic-theme header .auth-btn,
@@ -3735,20 +3749,38 @@
       const section = document.getElementById('seasonalBannerSection');
       if (!section) return;
 
-      const isProgrammed = isSeasonalScheduleCurrentlyActive();
       let activeKey = 'padrao';
-
-      if (isProgrammed) {
-        for (const k of ['kits', 'natal', 'reveillon', 'maes', 'pais', 'namorados', 'blackfriday']) {
-          if (section.classList.contains('theme-' + k)) {
-            activeKey = k;
-            break;
-          }
-        }
-        if (activeKey === 'padrao' && section.classList.contains('theme-padrao')) {
-          activeKey = 'kits';
+      for (const k of ['blackfriday', 'natal', 'reveillon', 'maes', 'pais', 'namorados', 'kits']) {
+        if (section.classList.contains('theme-' + k)) {
+          activeKey = k;
+          break;
         }
       }
+
+      // Se o carrossel estiver com tema 'padrao', verifica se existe programacao/override explicito para 'Kit Presentes'
+      if (activeKey === 'padrao' && section.classList.contains('theme-padrao')) {
+        const override = localStorage.getItem('efk_seasonal_override') || 'auto';
+        const armedAt = localStorage.getItem('efk_seasonal_armed_at') || '';
+        const startDate = localStorage.getItem('efk_seasonal_start_date') || '';
+        const endDate = localStorage.getItem('efk_seasonal_end_date') || '';
+        if (override === 'padrao' || override === 'kits') {
+          activeKey = 'kits';
+        } else if (armedAt && startDate && endDate) {
+          const startTime = localStorage.getItem('efk_seasonal_start_time') || '00:00';
+          const endTime = localStorage.getItem('efk_seasonal_end_time') || '23:59';
+          const now = Date.now();
+          const sObj = new Date(startDate + 'T' + startTime + ':00');
+          const eObj = new Date(endDate + 'T' + endTime + ':00');
+          if (!isNaN(sObj.getTime()) && !isNaN(eObj.getTime()) && now >= sObj.getTime() && now <= eObj.getTime()) {
+            activeKey = 'kits';
+          }
+        }
+      }
+
+      // Sincroniza classe theme-* no body para que todas as regras antigas e novas fiquem 100% alinhadas
+      ['theme-padrao', 'theme-kits', 'theme-natal', 'theme-reveillon', 'theme-maes', 'theme-pais', 'theme-namorados', 'theme-blackfriday'].forEach(cls => {
+        document.body.classList.toggle(cls, cls === 'theme-' + activeKey);
+      });
 
       const wp = SEASONAL_WALLPAPER_CONFIG[activeKey] || SEASONAL_WALLPAPER_CONFIG.padrao;
 
@@ -3798,6 +3830,7 @@
   </script>
 </body>
 </html>
+
 
 
 
