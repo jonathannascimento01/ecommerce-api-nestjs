@@ -772,7 +772,7 @@
       background: #ffffff;
       border: 1px solid rgba(212, 241, 228, 0.85);
     }
-    .card-visual img { width: 100%; height: 100%; object-fit: contain; padding: 12px; background: #ffffff; }
+    .card-visual img { width: 100%; height: 100%; object-fit: fill; padding: 12px; background: #ffffff; }
     .placeholder-icon { opacity: 0.85; }
 
     /* Selos de Destaque e Escassez */
@@ -1019,7 +1019,7 @@
       width: 42px;
       height: 42px;
       border-radius: 8px;
-      object-fit: contain;
+      object-fit: fill;
       border: 1px solid rgba(0, 122, 77, 0.14);
       background: #ffffff;
       flex-shrink: 0;
@@ -1094,7 +1094,7 @@
     }
 
     .product-modal-img-box { background: #ffffff; display: flex; align-items: center; justify-content: center; padding: 28px; min-height: 280px; }
-    .product-modal-img-box img { max-width: 100%; max-height: 280px; object-fit: contain; border-radius: 12px; }
+    .product-modal-img-box img { max-width: 100%; max-height: 280px; object-fit: fill; border-radius: 12px; }
     .product-modal-info { padding: 32px 28px; display: flex; flex-direction: column; justify-content: space-between; }
     .modal-brand-tag { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--boti-emerald); }
     .modal-title { font-size: 20px; font-weight: 800; color: var(--boti-forest); margin: 6px 0; line-height: 1.3; }
@@ -1396,7 +1396,7 @@
       width: 100%;
       height: 100%;
       max-height: 360px;
-      object-fit: contain;
+      object-fit: fill;
       object-position: center center;
       display: block;
       filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55));
@@ -1632,7 +1632,7 @@
     .bf-tabloide-img-box img {
       max-width: 100%;
       max-height: 112px;
-      object-fit: contain;
+      object-fit: fill;
     }
     .bf-tabloide-brand {
       font-size: 10.5px;
@@ -3782,9 +3782,7 @@
       let activeKey = 'padrao';
 
       const isProgrammedNow = isSeasonalScheduleCurrentlyActive();
-      if (!isProgrammedNow && override === 'auto') {
-        activeKey = 'padrao';
-      } else if (clsName.includes('blackfriday') || override === 'blackfriday') {
+      if (clsName.includes('blackfriday') || override === 'blackfriday') {
         activeKey = 'blackfriday';
       } else if (clsName.includes('natal') || override.includes('natal')) {
         activeKey = 'natal';
@@ -3800,6 +3798,8 @@
         activeKey = 'kits';
       } else if (isProgrammedNow) {
         activeKey = 'kits';
+      } else {
+        activeKey = 'padrao';
       }
 
       // Sincroniza classe theme-* no body para que todas as regras antigas e novas fiquem 100% alinhadas
@@ -3857,6 +3857,7 @@
   </script>
 </body>
 </html>
+
 
 
 
