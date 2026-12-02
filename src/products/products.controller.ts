@@ -69,6 +69,7 @@ export class ProductsController {
     body: {
       product_name?: string;
       price?: number;
+      promotional_price?: number | null;
       brand_name?: string;
       category_name?: string;
       active?: boolean;

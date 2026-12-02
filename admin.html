@@ -322,6 +322,7 @@
           <button type="button" class="brand-btn" onclick="setBrandFilter('EUDORA', this)">Eudora</button>
           <button type="button" class="brand-btn" onclick="setBrandFilter('AVON', this)">Avon</button>
           <button type="button" class="brand-btn" onclick="setBrandFilter('OUTRAS', this)">Outras</button>
+          <button type="button" class="brand-btn" style="border-color:#ff007f; color:#be185d;" onclick="setBrandFilter('PROMOCAO', this)">🔥 Em Promoção</button>
         </div>
         <div class="search-box">
           <input type="text" id="searchProduct" class="search-input" placeholder="Buscar produto ou SKU..." oninput="renderStockTable()" />
@@ -1028,6 +1029,55 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       }
     }
 
+    async function toggleProductPromo(productId) {
+      const product = allProducts.find(p => String(p.product_id) === String(productId));
+      if (!product) return;
+      const basePrice = Number(product.price || 0);
+      const currentPromo = Number(product.promotional_price || 0);
+      const isPromoActive = currentPromo > 0 && currentPromo < basePrice;
+
+      const suggested = isPromoActive
+        ? currentPromo.toFixed(2).replace('.', ',')
+        : (basePrice * 0.85).toFixed(2).replace('.', ',');
+
+      const input = prompt(
+        `🔥 PROMOÇÃO — ${product.product_name}\nPreço normal: R$ ${basePrice.toFixed(2).replace('.', ',')}\n\nDigite o PREÇO PROMOCIONAL (ex: ${suggested}) ou digite 0 para REMOVER da promoção:`,
+        suggested
+      );
+      if (input === null) return;
+
+      const cleanVal = Number(String(input).replace(/[^\d,.-]/g, '').replace(',', '.'));
+      if (isNaN(cleanVal) || cleanVal < 0) {
+        alert('Valor inválido. Informe um preço numérico.');
+        return;
+      }
+
+      let newPromoValue = null;
+      if (cleanVal > 0) {
+        if (cleanVal >= basePrice) {
+          alert('O preço promocional precisa ser menor que o preço normal (R$ ' + basePrice.toFixed(2).replace('.', ',') + ').');
+          return;
+        }
+        newPromoValue = Number(cleanVal.toFixed(2));
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/${productId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promotional_price: newPromoValue }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+          await loadStock();
+        } else {
+          alert(data.message || 'Erro ao salvar promoção.');
+        }
+      } catch (err) {
+        alert('Erro de conexão ao salvar promoção.');
+      }
+    }
+
     async function toggleProductVisibility(productId, nextActiveState) {
       try {
         const res = await fetch(`${API_URL}/${productId}`, {
@@ -1103,7 +1153,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       const query = normalizeText(document.getElementById('searchProduct')?.value || '');
 
       const filtered = allProducts.filter(p => {
-        const brandMatch = selectedBrand === 'TODAS' || detectBrand(p) === selectedBrand;
+        const brandMatch = selectedBrand === 'TODAS' || (selectedBrand === 'PROMOCAO' ? (Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) : detectBrand(p) === selectedBrand);
         const textMatch = !query || normalizeText(`${p.product_name} ${p.sku}`).includes(query);
         return brandMatch && textMatch;
       });
@@ -1150,6 +1200,9 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
               <div class="product-actions-row">
                 <button type="button" class="btn-edit-prod" onclick="openEditProductModal(${p.product_id})">Editar Produto</button>
                 <button type="button" class="btn-edit-desc" onclick="openEditDescriptionModal(${p.product_id})">Editar Descrição</button>
+                <button type="button" onclick="toggleProductPromo(${p.product_id})" style="padding:5px 10px; border-radius:6px; font-size:11.5px; font-weight:700; cursor:pointer; border:1.5px solid ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#ff007f' : '#cbd5e1'}; background:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#fce7f3' : '#f8fafc'}; color:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#be185d' : '#475569'};">
+                  ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '🔥 Promo: ' + Number(p.promotional_price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '🏷️ Colocar em Promoção'}
+                </button>
                 <button
                   type="button"
                   class="btn-toggle-active ${isActive ? 'is-active' : 'is-inactive'}"
@@ -1953,6 +2006,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
 
 
 

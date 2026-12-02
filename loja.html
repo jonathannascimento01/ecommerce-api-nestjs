@@ -3247,6 +3247,8 @@
 
     function buildDiverseTabloideItems() {
       const inStock = (Array.isArray(allProducts) ? allProducts : []).filter(p => (p.tbl_stock?.quantity ?? 0) > 0);
+      const promoItems = inStock.filter(p => Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price));
+      if (promoItems.length >= 10) return shuffleArray(promoItems).slice(0, 10);
       if (inStock.length === 0) return [];
 
       // Agrupa por marca para garantir diversidade entre Natura, O Boticario, Eudora, Avon e Diversos
@@ -3332,8 +3334,84 @@
       if (nextBtn) nextBtn.disabled = bfTabloidePage >= totalPages - 1;
     }
   </script>
+  <script>
+    function getEffectiveProductPrice(product) {
+      const base = Number(product?.price || 0);
+      const promo = Number(product?.promotional_price || 0);
+      return (promo > 0 && promo < base) ? promo : base;
+    }
+
+    function renderFixedPromotionsSection() {
+      const section = document.getElementById('fixedPromosSection');
+      const grid = document.getElementById('fixedPromosGrid');
+      const badge = document.getElementById('fixedPromosCountBadge');
+      if (!section || !grid) return;
+
+      const promos = (Array.isArray(allProducts) ? allProducts : []).filter(p => {
+        const stock = p.tbl_stock?.quantity ?? 0;
+        const base = Number(p.price || 0);
+        const promo = Number(p.promotional_price || 0);
+        return stock > 0 && promo > 0 && promo < base;
+      });
+
+      if (promos.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+
+      section.style.display = 'block';
+      if (badge) badge.textContent = promos.length + (promos.length === 1 ? ' oferta ativa' : ' ofertas ativas');
+
+      grid.innerHTML = promos.map(p => {
+        const brand = typeof getProductBrand === 'function' ? getProductBrand(p) : '';
+        const imgUrl = typeof resolveSafeImageUrl === 'function' ? resolveSafeImageUrl(p) : '';
+        const baseFmt = Number(p.price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const promoFmt = Number(p.promotional_price).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const discPct = Math.round((1 - Number(p.promotional_price) / Number(p.price)) * 100);
+
+        return '<div class="product-card" style="position:relative; background:#fff; border-radius:16px; padding:12px; display:flex; flex-direction:column; justify-content:space-between; border:2px solid #ff2e93;">' +
+          '<span style="position:absolute; top:10px; left:10px; background:#ff007f; color:#fff; font-size:10.5px; font-weight:900; padding:3px 9px; border-radius:999px;">-' + discPct + '% OFF</span>' +
+          '<div style="height:140px; display:flex; align-items:center; justify-content:center; cursor:pointer; margin-bottom:8px;" onclick="openProductModal(' + p.product_id + ')">' +
+            '<img src="' + imgUrl + '" alt="' + (p.product_name || '') + '" style="max-height:130px; max-width:100%; object-fit:contain;" />' +
+          '</div>' +
+          '<div>' +
+            '<div style="font-size:10.5px; font-weight:800; color:#be185d; text-transform:uppercase;">' + brand + '</div>' +
+            '<div style="font-size:13px; font-weight:700; color:#0f172a; margin:3px 0 6px; line-height:1.3;">' + (p.product_name || '') + '</div>' +
+            '<div style="font-size:11.5px; color:#64748b; text-decoration:line-through;">De ' + baseFmt + '</div>' +
+            '<div style="font-size:17px; font-weight:900; color:#be185d; margin-bottom:10px;">Por ' + promoFmt + '</div>' +
+          '</div>' +
+          '<button type="button" onclick="addToCart(' + p.product_id + ')" style="width:100%; padding:9px; border:none; border-radius:10px; background:linear-gradient(135deg, #ff007f 0%, #b8005c 100%); color:#fff; font-weight:800; font-size:12.5px; cursor:pointer;">+ Adicionar Oferta</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    // Garante que ao adicionar ao carrinho um item em promocao, o valor aplicado seja o promotional_price
+    (function hookPromotionalCartPrice() {
+      const origAddToCart = window.addToCart;
+      if (typeof origAddToCart === 'function') {
+        window.addToCart = function(productId) {
+          const prod = (Array.isArray(allProducts) ? allProducts : []).find(p => p.product_id === productId);
+          const effPrice = prod ? getEffectiveProductPrice(prod) : null;
+          origAddToCart(productId);
+          if (prod && effPrice && Array.isArray(cart)) {
+            const item = cart.find(c => c.product_id === productId);
+            if (item) item.price = effPrice;
+            if (typeof updateCartUI === 'function') updateCartUI();
+          }
+        };
+      }
+      const origRender = window.renderVitrineEstruturada;
+      if (typeof origRender === 'function') {
+        window.renderVitrineEstruturada = function() {
+          origRender();
+          renderFixedPromotionsSection();
+        };
+      }
+    })();
+  </script>
 </body>
 </html>
+
 
 
 
