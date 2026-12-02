@@ -1369,7 +1369,7 @@
       position: relative;
       background: #0b0b0f;
     }
-    body.theme-blackfriday .bf-hero-wallpaper-banner {
+    body.theme-padrao .bf-hero-wallpaper-banner, body.theme-natal .bf-hero-wallpaper-banner, body.theme-reveillon .bf-hero-wallpaper-banner, body.theme-maes .bf-hero-wallpaper-banner, body.theme-pais .bf-hero-wallpaper-banner, body.theme-namorados .bf-hero-wallpaper-banner, body.theme-blackfriday .bf-hero-wallpaper-banner {
       display: block;
     }
     .bf-hero-wallpaper-banner img {
@@ -3498,8 +3498,97 @@
       }
     })();
   </script>
+    const SEASONAL_WALLPAPER_CONFIG = {
+      padrao: {
+        img: 'assets/banner-padrao.jpg',
+        badgePrefix: 'KIT PRESENTES EFK',
+        badgeText: 'SELEÇÃO ESPECIAL DE FRAGRÂNCIAS & PRESENTES ↗',
+        border: '#D4AF37'
+      },
+      natal: {
+        img: 'assets/banner-natal.jpg',
+        badgePrefix: 'ESPECIAL DE NATAL EFK',
+        badgeText: 'KITS NATALINOS COM OFERTAS EXCLUSIVAS ↗',
+        border: '#D4AF37'
+      },
+      reveillon: {
+        img: 'assets/banner-reveillon.jpg',
+        badgePrefix: 'ANO NOVO & VERÃO EFK',
+        badgeText: 'FRAGRÂNCIAS SOLARES & PRESENTES DE VIRADA ↗',
+        border: '#38bdf8'
+      },
+      maes: {
+        img: 'assets/banner-maes.jpg',
+        badgePrefix: 'DIA DAS MÃES EFK',
+        badgeText: 'HOMENAGEIE QUEM VOCÊ AMA COM PRESENTES ESPECIAIS ↗',
+        border: '#f472b6'
+      },
+      pais: {
+        img: 'assets/banner-pais.jpg',
+        badgePrefix: 'DIA DOS PAIS EFK',
+        badgeText: 'PERFUMARIA MASCULINA & KITS EXCLUSIVOS ↗',
+        border: '#38bdf8'
+      },
+      namorados: {
+        img: 'assets/banner-namorados.jpg',
+        badgePrefix: 'DIA DOS NAMORADOS EFK',
+        badgeText: 'PRESENTES APAIXONANTES COM CONDIÇÕES ESPECIAIS ↗',
+        border: '#fb7185'
+      },
+      blackfriday: {
+        img: 'assets/banner-black-friday.jpg',
+        badgePrefix: 'BLACK FRIDAY EFK',
+        badgeText: 'PERFUMARIA & COSMÉTICOS COM OFERTAS ESPECIAIS ↗',
+        border: '#ff007f'
+      }
+    };
+
+    function applyUniversalSeasonalWallpaper() {
+      const section = document.getElementById('seasonalBannerSection');
+      if (!section) return;
+
+      let activeKey = 'padrao';
+      for (const k of Object.keys(SEASONAL_WALLPAPER_CONFIG)) {
+        if (section.classList.contains('theme-' + k)) {
+          activeKey = k;
+          break;
+        }
+      }
+
+      const ALL_BODY_CLASSES = ['theme-padrao', 'theme-natal', 'theme-reveillon', 'theme-maes', 'theme-pais', 'theme-namorados', 'theme-blackfriday'];
+      ALL_BODY_CLASSES.forEach(c => document.body.classList.remove(c));
+      document.body.classList.add('theme-' + activeKey);
+
+      const wp = SEASONAL_WALLPAPER_CONFIG[activeKey] || SEASONAL_WALLPAPER_CONFIG.padrao;
+      const heroBanner = document.querySelector('.bf-hero-wallpaper-banner');
+      if (heroBanner) {
+        heroBanner.style.borderColor = wp.border;
+        const heroImg = heroBanner.querySelector('img');
+        if (heroImg && heroImg.getAttribute('src') !== wp.img) {
+          heroImg.setAttribute('src', wp.img);
+        }
+        const heroBtn = heroBanner.querySelector('.bf-hero-badge');
+        if (heroBtn) {
+          heroBtn.style.borderColor = wp.border;
+          heroBtn.innerHTML = '<span>' + wp.badgePrefix + '</span> • ' + wp.badgeText;
+        }
+      }
+
+      const tabloideSheet = document.querySelector('.bf-tabloide-sheet');
+      if (tabloideSheet) {
+        tabloideSheet.style.borderColor = wp.border;
+        tabloideSheet.style.backgroundImage =
+          'linear-gradient(180deg, rgba(10, 10, 14, 0.80) 0%, rgba(16, 16, 24, 0.88) 55%, rgba(10, 10, 14, 0.94) 100%), url(\'' + wp.img + '\')';
+      }
+    }
+
+    setInterval(applyUniversalSeasonalWallpaper, 1000);
+    window.addEventListener('DOMContentLoaded', applyUniversalSeasonalWallpaper);
+    setTimeout(applyUniversalSeasonalWallpaper, 150);
+  </script>
 </body>
 </html>
+
 
 
 
