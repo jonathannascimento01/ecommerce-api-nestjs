@@ -1754,6 +1754,98 @@
       background-position: center center !important;
       background-attachment: fixed !important;
     }
+      /* === SISTEMA UNIFICADO DE CORES SAZONAIS (FUNDO + BANNER + TABLOIDE + TOPO) === */
+    :root {
+      --efk-accent: #D4AF37;
+      --efk-accent-soft: rgba(212, 175, 55, 0.25);
+      --efk-grad-start: #0f3d2e;
+      --efk-grad-end: #185c45;
+      --efk-bg-solid: #0d2b22;
+      --efk-btn-text: #ffffff;
+    }
+
+    body.efk-dynamic-theme {
+      background-color: var(--efk-bg-solid) !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    /* Botoes da barra superior (Identificacao do cliente e Sacola) */
+    body.efk-dynamic-theme header button:has(#headerAuthText),
+    body.efk-dynamic-theme header .auth-btn,
+    body.efk-dynamic-theme header .user-btn {
+      background: linear-gradient(135deg, var(--efk-grad-start) 0%, var(--efk-grad-end) 100%) !important;
+      color: var(--efk-btn-text) !important;
+      border: 1.5px solid var(--efk-accent) !important;
+      box-shadow: 0 4px 14px var(--efk-accent-soft) !important;
+    }
+    body.efk-dynamic-theme header button:has(#headerAuthText) svg,
+    body.efk-dynamic-theme header .auth-btn svg {
+      stroke: var(--efk-accent) !important;
+      color: var(--efk-accent) !important;
+    }
+    body.efk-dynamic-theme header .bag-btn {
+      background: linear-gradient(135deg, var(--efk-grad-start) 0%, var(--efk-grad-end) 100%) !important;
+      border: 1.5px solid var(--efk-accent) !important;
+      box-shadow: 0 4px 14px var(--efk-accent-soft) !important;
+    }
+    body.efk-dynamic-theme header .bag-btn svg {
+      stroke: #ffffff !important;
+    }
+    body.efk-dynamic-theme header .bag-count {
+      background: var(--efk-accent) !important;
+      color: #0b0f0d !important;
+      border: 1.5px solid var(--efk-grad-start) !important;
+      font-weight: 900 !important;
+    }
+
+    /* Banner Hero + Botao do Tabloide seguindo a cor exata do tema ativo */
+    body.efk-dynamic-theme .bf-hero-wallpaper-banner {
+      display: block !important;
+      border: 2px solid var(--efk-accent) !important;
+      box-shadow: 0 18px 45px var(--efk-accent-soft), 0 0 26px rgba(0, 0, 0, 0.65) !important;
+      background: var(--efk-bg-solid) !important;
+    }
+    body.efk-dynamic-theme button.bf-hero-badge {
+      background: linear-gradient(135deg, var(--efk-grad-start) 0%, var(--efk-grad-end) 100%) !important;
+      border: 1.5px solid var(--efk-accent) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--efk-accent-soft) !important;
+    }
+    body.efk-dynamic-theme button.bf-hero-badge span {
+      color: var(--efk-accent) !important;
+    }
+
+    /* Tabloide Digital seguindo exatamente a cor e imagem do tema ativo */
+    body.efk-dynamic-theme .bf-tabloide-sheet {
+      border: 2px solid var(--efk-accent) !important;
+      box-shadow: 0 24px 60px var(--efk-accent-soft), 0 0 40px rgba(0, 0, 0, 0.85) !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-header {
+      border-bottom-color: var(--efk-accent-soft) !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-close,
+    body.efk-dynamic-theme .bf-tabloide-nav-btn {
+      background: linear-gradient(135deg, var(--efk-grad-start) 0%, var(--efk-grad-end) 100%) !important;
+      border-color: var(--efk-accent) !important;
+      color: #ffffff !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-card {
+      border-color: var(--efk-accent) !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-tag {
+      background: var(--efk-accent) !important;
+      color: #0b0f0d !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-brand {
+      color: var(--efk-accent) !important;
+    }
+    body.efk-dynamic-theme .bf-tabloide-buy-btn {
+      background: linear-gradient(135deg, var(--efk-grad-start) 0%, var(--efk-grad-end) 100%) !important;
+      border: 1.5px solid var(--efk-accent) !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 <body>
@@ -3508,69 +3600,118 @@
       }
     })();
   </script>
+  <script>
     const SEASONAL_WALLPAPER_CONFIG = {
       padrao: {
         img: 'assets/Novo Logo.jpeg',
         badgePrefix: 'EFK PERFUMARIA & COSMÉTICOS',
         badgeText: 'ABRIR TABLOIDE DE OFERTAS & DESTAQUES ↗',
-        border: '#D4AF37',
-        overlay: 'linear-gradient(180deg, rgba(13, 43, 34, 0.84) 0%, rgba(19, 56, 44, 0.90) 55%, rgba(10, 32, 25, 0.95) 100%)',
+        tagLabel: 'Destaque EFK',
+        accent: '#D4AF37',
+        accentSoft: 'rgba(212, 175, 55, 0.34)',
+        gradStart: '#0f3d2e',
+        gradEnd: '#1a5e47',
+        bgSolid: '#0d2b22',
+        pageOverlay: 'linear-gradient(180deg, rgba(13, 43, 34, 0.78) 0%, rgba(19, 56, 44, 0.84) 55%, rgba(10, 32, 25, 0.92) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(13, 43, 34, 0.86) 0%, rgba(19, 56, 44, 0.92) 55%, rgba(10, 32, 25, 0.96) 100%)',
         objectPos: 'center center'
       },
       kits: {
         img: 'assets/banner-padrao.jpg',
         badgePrefix: 'KIT PRESENTES EFK',
         badgeText: 'ABRIR TABLOIDE ESPECIAL KIT PRESENTES ↗',
-        border: '#D4AF37',
-        overlay: 'linear-gradient(180deg, rgba(28, 10, 18, 0.78) 0%, rgba(45, 14, 26, 0.86) 55%, rgba(22, 8, 14, 0.94) 100%)',
+        tagLabel: 'Kit Presente',
+        accent: '#F59E0B',
+        accentSoft: 'rgba(245, 158, 11, 0.34)',
+        gradStart: '#4c0519',
+        gradEnd: '#881337',
+        bgSolid: '#2a0611',
+        pageOverlay: 'linear-gradient(180deg, rgba(42, 6, 17, 0.74) 0%, rgba(76, 5, 25, 0.82) 55%, rgba(28, 4, 12, 0.90) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(42, 6, 17, 0.85) 0%, rgba(76, 5, 25, 0.91) 55%, rgba(28, 4, 12, 0.96) 100%)',
         objectPos: 'center center'
       },
       natal: {
         img: 'assets/banner-natal.jpg',
         badgePrefix: 'ESPECIAL DE NATAL EFK',
         badgeText: 'ABRIR TABLOIDE DE NATAL COM OFERTAS ↗',
-        border: '#D4AF37',
-        overlay: 'linear-gradient(180deg, rgba(13, 43, 30, 0.80) 0%, rgba(120, 18, 28, 0.85) 55%, rgba(10, 34, 24, 0.94) 100%)',
+        tagLabel: 'Especial Natal',
+        accent: '#FACC15',
+        accentSoft: 'rgba(250, 204, 21, 0.34)',
+        gradStart: '#14532d',
+        gradEnd: '#991b1b',
+        bgSolid: '#0d2b1e',
+        pageOverlay: 'linear-gradient(180deg, rgba(13, 43, 30, 0.74) 0%, rgba(120, 18, 28, 0.78) 55%, rgba(10, 34, 24, 0.88) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(13, 43, 30, 0.86) 0%, rgba(120, 18, 28, 0.90) 55%, rgba(10, 34, 24, 0.95) 100%)',
         objectPos: 'center center'
       },
       reveillon: {
         img: 'assets/banner-reveillon.jpg',
         badgePrefix: 'ANO NOVO & VERÃO EFK',
         badgeText: 'ABRIR TABLOIDE ANO NOVO & VERÃO ↗',
-        border: '#38bdf8',
-        overlay: 'linear-gradient(180deg, rgba(11, 37, 56, 0.76) 0%, rgba(14, 116, 144, 0.84) 55%, rgba(8, 28, 44, 0.94) 100%)',
+        tagLabel: 'Verão & Virada',
+        accent: '#38BDF8',
+        accentSoft: 'rgba(56, 189, 248, 0.34)',
+        gradStart: '#0c4a6e',
+        gradEnd: '#0284c7',
+        bgSolid: '#0b2538',
+        pageOverlay: 'linear-gradient(180deg, rgba(11, 37, 56, 0.68) 0%, rgba(14, 116, 144, 0.74) 55%, rgba(8, 28, 44, 0.86) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(11, 37, 56, 0.84) 0%, rgba(14, 116, 144, 0.90) 55%, rgba(8, 28, 44, 0.95) 100%)',
         objectPos: 'center center'
       },
       maes: {
         img: 'assets/banner-maes.jpg',
         badgePrefix: 'DIA DAS MÃES EFK',
         badgeText: 'ABRIR TABLOIDE ESPECIAL DIA DAS MÃES ↗',
-        border: '#f472b6',
-        overlay: 'linear-gradient(180deg, rgba(68, 19, 44, 0.78) 0%, rgba(131, 24, 67, 0.85) 55%, rgba(46, 12, 30, 0.94) 100%)',
+        tagLabel: 'Dia das Mães',
+        accent: '#F472B6',
+        accentSoft: 'rgba(244, 114, 182, 0.34)',
+        gradStart: '#701a45',
+        gradEnd: '#be185d',
+        bgSolid: '#3b1328',
+        pageOverlay: 'linear-gradient(180deg, rgba(68, 19, 44, 0.68) 0%, rgba(131, 24, 67, 0.74) 55%, rgba(46, 12, 30, 0.86) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(68, 19, 44, 0.84) 0%, rgba(131, 24, 67, 0.90) 55%, rgba(46, 12, 30, 0.95) 100%)',
         objectPos: 'center center'
       },
       pais: {
         img: 'assets/banner-pais.jpg',
         badgePrefix: 'DIA DOS PAIS EFK',
         badgeText: 'ABRIR TABLOIDE ESPECIAL DIA DOS PAIS ↗',
-        border: '#38bdf8',
-        overlay: 'linear-gradient(180deg, rgba(12, 36, 60, 0.80) 0%, rgba(15, 52, 96, 0.86) 55%, rgba(9, 26, 46, 0.94) 100%)',
+        tagLabel: 'Dia dos Pais',
+        accent: '#38BDF8',
+        accentSoft: 'rgba(56, 189, 248, 0.34)',
+        gradStart: '#0f294a',
+        gradEnd: '#1d4ed8',
+        bgSolid: '#0c243c',
+        pageOverlay: 'linear-gradient(180deg, rgba(12, 36, 60, 0.72) 0%, rgba(15, 52, 96, 0.78) 55%, rgba(9, 26, 46, 0.88) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(12, 36, 60, 0.86) 0%, rgba(15, 52, 96, 0.91) 55%, rgba(9, 26, 46, 0.95) 100%)',
         objectPos: 'center center'
       },
       namorados: {
         img: 'assets/banner-namorados.jpg',
         badgePrefix: 'DIA DOS NAMORADOS EFK',
         badgeText: 'ABRIR TABLOIDE DIA DOS NAMORADOS ↗',
-        border: '#fb7185',
-        overlay: 'linear-gradient(180deg, rgba(61, 12, 30, 0.78) 0%, rgba(136, 19, 55, 0.85) 55%, rgba(44, 8, 22, 0.94) 100%)',
+        tagLabel: 'Namorados',
+        accent: '#FB7185',
+        accentSoft: 'rgba(251, 113, 133, 0.34)',
+        gradStart: '#881337',
+        gradEnd: '#e11d48',
+        bgSolid: '#3d0c1e',
+        pageOverlay: 'linear-gradient(180deg, rgba(61, 12, 30, 0.70) 0%, rgba(136, 19, 55, 0.76) 55%, rgba(44, 8, 22, 0.88) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(61, 12, 30, 0.85) 0%, rgba(136, 19, 55, 0.91) 55%, rgba(44, 8, 22, 0.95) 100%)',
         objectPos: 'center center'
       },
       blackfriday: {
         img: 'assets/banner-black-friday.jpg',
         badgePrefix: 'BLACK FRIDAY EFK',
         badgeText: 'ABRIR TABLOIDE BLACK FRIDAY EFK ↗',
-        border: '#ff007f',
-        overlay: 'linear-gradient(180deg, rgba(10, 10, 14, 0.82) 0%, rgba(28, 6, 18, 0.88) 55%, rgba(10, 10, 14, 0.95) 100%)',
+        tagLabel: 'Black Friday',
+        accent: '#FF007F',
+        accentSoft: 'rgba(255, 0, 127, 0.42)',
+        gradStart: '#12121a',
+        gradEnd: '#4a0728',
+        bgSolid: '#0b0b0f',
+        pageOverlay: 'linear-gradient(180deg, rgba(10, 10, 14, 0.78) 0%, rgba(22, 6, 16, 0.85) 55%, rgba(10, 10, 14, 0.92) 100%)',
+        sheetOverlay: 'linear-gradient(180deg, rgba(10, 10, 14, 0.84) 0%, rgba(28, 6, 18, 0.90) 55%, rgba(10, 10, 14, 0.95) 100%)',
         objectPos: 'center top'
       }
     };
@@ -3604,21 +3745,28 @@
             break;
           }
         }
-        // Caso o usuario tenha programado 'padrao' (Kit Presentes) explicitamente no admin
         if (activeKey === 'padrao' && section.classList.contains('theme-padrao')) {
           activeKey = 'kits';
         }
       }
 
-      const ALL_BODY_CLASSES = ['theme-padrao', 'theme-kits', 'theme-natal', 'theme-reveillon', 'theme-maes', 'theme-pais', 'theme-namorados', 'theme-blackfriday'];
-      ALL_BODY_CLASSES.forEach(c => document.body.classList.remove(c));
-      document.body.classList.add('theme-' + activeKey);
-
       const wp = SEASONAL_WALLPAPER_CONFIG[activeKey] || SEASONAL_WALLPAPER_CONFIG.padrao;
+
+      // 1. Atualiza variaveis CSS globais (sincroniza topo, botao do tabloide, modal e bordas)
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--efk-accent', wp.accent);
+      rootStyle.setProperty('--efk-accent-soft', wp.accentSoft);
+      rootStyle.setProperty('--efk-grad-start', wp.gradStart);
+      rootStyle.setProperty('--efk-grad-end', wp.gradEnd);
+      rootStyle.setProperty('--efk-bg-solid', wp.bgSolid);
+
+      // 2. Aplica o papel de parede de fundo no <body>
+      document.body.classList.add('efk-dynamic-theme');
+      document.body.style.setProperty('background-image', wp.pageOverlay + ', url("' + wp.img + '")', 'important');
+
+      // 3. Atualiza o Banner Hero e o Botao de Promocao/Tabloide
       const heroBanner = document.querySelector('.bf-hero-wallpaper-banner');
       if (heroBanner) {
-        heroBanner.style.display = 'block';
-        heroBanner.style.borderColor = wp.border;
         const heroImg = heroBanner.querySelector('img');
         if (heroImg) {
           if (heroImg.getAttribute('src') !== wp.img) heroImg.setAttribute('src', wp.img);
@@ -3626,29 +3774,31 @@
         }
         const heroBtn = heroBanner.querySelector('.bf-hero-badge');
         if (heroBtn) {
-          heroBtn.style.borderColor = wp.border;
           heroBtn.innerHTML = '<span>' + wp.badgePrefix + '</span> • ' + wp.badgeText;
         }
       }
 
+      // 4. Atualiza o Tabloide Digital (papel de parede interno + titulo + selos)
       const tabloideSheet = document.querySelector('.bf-tabloide-sheet');
       if (tabloideSheet) {
-        tabloideSheet.style.borderColor = wp.border;
-        tabloideSheet.style.backgroundImage = wp.overlay + ', url(\'' + wp.img + '\')';
+        tabloideSheet.style.backgroundImage = wp.sheetOverlay + ', url("' + wp.img + '")';
       }
-
       const tabloideTitle = document.querySelector('.bf-tabloide-title-wrap h3');
       if (tabloideTitle) {
-        tabloideTitle.innerHTML = '🛍️ TABLOIDE DIGITAL <span style="color:' + wp.border + ';">' + wp.badgePrefix + '</span>';
+        tabloideTitle.innerHTML = '🛍️ TABLOIDE DIGITAL <span style="color:' + wp.accent + ';">' + wp.badgePrefix + '</span>';
       }
+      document.querySelectorAll('.bf-tabloide-tag').forEach(tag => {
+        tag.textContent = wp.tagLabel;
+      });
     }
 
     setInterval(applyUniversalSeasonalWallpaper, 1000);
     window.addEventListener('DOMContentLoaded', applyUniversalSeasonalWallpaper);
-    setTimeout(applyUniversalSeasonalWallpaper, 150);
+    setTimeout(applyUniversalSeasonalWallpaper, 120);
   </script>
 </body>
 </html>
+
 
 
 
