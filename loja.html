@@ -1332,9 +1332,115 @@
       85% { opacity: 0.85; }
       100% { transform: translateY(340px) rotate(360deg); opacity: 0; }
     }
+      /* === PAPEL DE PAREDE & VITRINE OFICIAL BLACK FRIDAY (PRETO + MAGENTA) === */
+    body.theme-blackfriday {
+      background-color: #0b0b0f !important;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 0, 127, 0.24), transparent 48%),
+        radial-gradient(circle at 84% 80%, rgba(255, 0, 127, 0.20), transparent 52%),
+        linear-gradient(180deg, rgba(10, 10, 14, 0.78) 0%, rgba(22, 6, 16, 0.85) 55%, rgba(10, 10, 14, 0.92) 100%),
+        url('assets/banner-black-friday.jpg') !important;
+      background-size: cover !important;
+      background-position: center top !important;
+      background-attachment: fixed !important;
+      color: #f8fafc !important;
+    }
+
+    body.theme-blackfriday header {
+      background: rgba(12, 12, 16, 0.92) !important;
+      backdrop-filter: blur(14px) !important;
+      border-bottom: 1.5px solid rgba(255, 0, 127, 0.55) !important;
+    }
+
+    body.theme-blackfriday header nav a,
+    body.theme-blackfriday header .nav-link,
+    body.theme-blackfriday header button {
+      color: #f8fafc !important;
+    }
+
+    .bf-hero-wallpaper-banner {
+      display: none;
+      max-width: 1200px;
+      margin: 18px auto 22px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 2px solid #ff007f;
+      box-shadow: 0 18px 45px rgba(255, 0, 127, 0.34), 0 0 28px rgba(0, 0, 0, 0.78);
+      position: relative;
+      background: #0b0b0f;
+    }
+    body.theme-blackfriday .bf-hero-wallpaper-banner {
+      display: block;
+    }
+    .bf-hero-wallpaper-banner img {
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .bf-hero-badge {
+      position: absolute;
+      bottom: 14px;
+      left: 18px;
+      background: rgba(11, 11, 15, 0.90);
+      border: 1.5px solid #ff007f;
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(255, 0, 127, 0.45);
+    }
+    .bf-hero-badge span {
+      color: #ff2e93;
+    }
+
+    .featured-kits-section.theme-blackfriday {
+      background: linear-gradient(135deg, rgba(12, 12, 16, 0.94) 0%, rgba(48, 6, 30, 0.94) 55%, rgba(12, 12, 16, 0.96) 100%) !important;
+      border: 2px solid #ff007f !important;
+      box-shadow: 0 14px 38px rgba(255, 0, 127, 0.32), inset 0 0 26px rgba(255, 0, 127, 0.16) !important;
+    }
+    .featured-kits-section.theme-blackfriday h2 {
+      color: #ff4da6 !important;
+      text-shadow: 0 2px 14px rgba(255, 0, 127, 0.55) !important;
+    }
+    .featured-kits-section.theme-blackfriday .featured-kits-subtitle {
+      background: rgba(255, 0, 127, 0.18) !important;
+      border-color: rgba(255, 0, 127, 0.60) !important;
+      color: #fbcfe8 !important;
+    }
+
+    body.theme-blackfriday .custom-kit-banner {
+      background: linear-gradient(135deg, rgba(16, 16, 22, 0.95) 0%, rgba(58, 8, 36, 0.95) 100%) !important;
+      border-color: #ff007f !important;
+    }
+    body.theme-blackfriday .custom-kit-banner-text h2 {
+      color: #ffffff !important;
+    }
+    body.theme-blackfriday .custom-kit-banner-text p {
+      color: #f5d0e6 !important;
+    }
+    body.theme-blackfriday .custom-kit-cta-btn {
+      background: linear-gradient(135deg, #ff007f 0%, #b8005c 100%) !important;
+      box-shadow: 0 8px 22px rgba(255, 0, 127, 0.45) !important;
+    }
+
+    body.theme-blackfriday .product-card {
+      background: rgba(255, 255, 255, 0.97) !important;
+      border: 1.5px solid rgba(255, 0, 127, 0.40) !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+    }
+    body.theme-blackfriday .product-card:hover {
+      border-color: #ff007f !important;
+      box-shadow: 0 16px 34px rgba(255, 0, 127, 0.36) !important;
+    }
   </style>
 </head>
 <body>
+  </div>
   <header>
     <a href="#" class="logo" onclick="selectBrandNav('', ''); return false;" style="display: flex; align-items: center; text-decoration: none; position: relative; z-index: 25; margin-right: 12px;">
       <div style="width: 82px; height: 82px; margin-bottom: -24px; border-radius: 18px; overflow: hidden; border: 2.5px solid #d4af37; background: radial-gradient(circle at 30% 30%, #134e3e, #072920); box-shadow: 0 8px 22px rgba(19, 56, 44, 0.24); flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
@@ -1436,6 +1542,10 @@
   </header>
 
   <main class="main-container">
+  <div class="bf-hero-wallpaper-banner" id="bfHeroBanner">
+    <img src="assets/banner-black-friday.jpg" alt="Black Friday EFK Perfumaria e Cosméticos" />
+    <div class="bf-hero-badge"><span>BLACK FRIDAY EFK</span> • Perfumaria & Cosméticos com Ofertas Especiais</div>
+  </div>
     <!-- ZONA 1 SAZONAL DINÂMICA -->
     <section class="featured-kits-section" id="seasonalBannerSection">
       <div class="xmas-lights-garland" id="seasonalGarland" aria-hidden="true">
@@ -1878,9 +1988,9 @@
         iconLeft: '🖤',
         iconRight: '⚡',
         title: 'BLACK FRIDAY • Kits & Presentes',
-        subtitle: '⚡ Ofertas Exclusivas Preto & Dourado • Estoque Limitado 💛',
+        subtitle: '💖 Ofertas Exclusivas Preto & Rosa Magenta • Estoque Limitado ⚡',
         showLights: true,
-        particles: ['⚡', '✨', '💛'],
+        particles: ['⚡', '💖', '✨'],
       },
       padrao: {
         cssClass: 'theme-padrao',
@@ -2863,8 +2973,27 @@
     updateCartUI();
     loadProducts();
   </script>
+  <script>
+    (function syncBodySeasonalTheme() {
+      function applyBodyClass() {
+        const sec = document.getElementById('seasonalBannerSection');
+        if (!sec) return;
+        const isBF = sec.classList.contains('theme-blackfriday');
+        document.body.classList.toggle('theme-blackfriday', isBF);
+      }
+      document.addEventListener('DOMContentLoaded', () => {
+        applyBodyClass();
+        const sec = document.getElementById('seasonalBannerSection');
+        if (sec && window.MutationObserver) {
+          new MutationObserver(applyBodyClass).observe(sec, { attributes: true, attributeFilter: ['class'] });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
+
+
 
 
 
