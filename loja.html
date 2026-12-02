@@ -1678,6 +1678,72 @@
       font-weight: 700;
       color: #fbcfe8;
     }
+      /* === PAPEIS DE PAREDE SAZONAIS COMPLETOS (EFK PERFUMARIA) === */
+    body.theme-padrao {
+      background-color: #1c0c12 !important;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(212, 175, 55, 0.22), transparent 50%),
+        linear-gradient(180deg, rgba(28, 10, 18, 0.72) 0%, rgba(45, 14, 26, 0.80) 55%, rgba(22, 8, 14, 0.90) 100%),
+        url('assets/banner-padrao.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    body.theme-natal {
+      background-color: #0d2b1e !important;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.24), transparent 48%),
+        linear-gradient(180deg, rgba(13, 43, 30, 0.74) 0%, rgba(120, 18, 28, 0.78) 55%, rgba(10, 34, 24, 0.88) 100%),
+        url('assets/banner-natal.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    body.theme-reveillon {
+      background-color: #0b2538 !important;
+      background-image:
+        radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.24), transparent 50%),
+        linear-gradient(180deg, rgba(11, 37, 56, 0.68) 0%, rgba(14, 116, 144, 0.74) 55%, rgba(8, 28, 44, 0.86) 100%),
+        url('assets/banner-reveillon.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    body.theme-maes {
+      background-color: #3b1328 !important;
+      background-image:
+        radial-gradient(circle at 25% 15%, rgba(244, 114, 182, 0.26), transparent 50%),
+        linear-gradient(180deg, rgba(68, 19, 44, 0.68) 0%, rgba(131, 24, 67, 0.74) 55%, rgba(46, 12, 30, 0.86) 100%),
+        url('assets/banner-maes.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    body.theme-pais {
+      background-color: #0c243c !important;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 50%),
+        linear-gradient(180deg, rgba(12, 36, 60, 0.72) 0%, rgba(15, 52, 96, 0.78) 55%, rgba(9, 26, 46, 0.88) 100%),
+        url('assets/banner-pais.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
+
+    body.theme-namorados {
+      background-color: #3d0c1e !important;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(244, 63, 94, 0.28), transparent 50%),
+        linear-gradient(180deg, rgba(61, 12, 30, 0.70) 0%, rgba(136, 19, 55, 0.76) 55%, rgba(44, 8, 22, 0.88) 100%),
+        url('assets/banner-namorados.jpg') !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      background-attachment: fixed !important;
+    }
   </style>
 </head>
 <body>
@@ -2337,7 +2403,9 @@
       }
 
       const themeKey = resolveActiveSeasonalTheme();
-      document.body.classList.toggle('theme-blackfriday', themeKey === 'blackfriday');
+      const ALL_SEASONAL_BODY_CLASSES = ['theme-padrao', 'theme-natal', 'theme-reveillon', 'theme-maes', 'theme-pais', 'theme-namorados', 'theme-blackfriday'];
+      ALL_SEASONAL_BODY_CLASSES.forEach(cls => document.body.classList.remove(cls));
+      document.body.classList.add('theme-' + (themeKey || 'padrao'));
       const renderKey = themeKey === 'natal' ? ('natal-' + natalEffectIndex) : themeKey;
       if (renderKey === lastAppliedRenderKey) return;
       lastAppliedRenderKey = renderKey;
@@ -3432,6 +3500,7 @@
   </script>
 </body>
 </html>
+
 
 
 
