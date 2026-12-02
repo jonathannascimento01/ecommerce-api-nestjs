@@ -467,10 +467,6 @@ export class ProductsService {
         return { success: false, message: 'A descrição não pode ficar vazia.' };
       }
 
-      if (payload.promotional_price !== undefined) {
-        dataToUpdate.promotional_price = payload.promotional_price === null ? null : Number(payload.promotional_price);
-      }
-
       await this.prisma.tbl_products.update({
         where: { product_id: prodId },
         data: { description: cleanDesc },
@@ -515,6 +511,10 @@ export class ProductsService {
         dataToUpdate.price = Number(payload.price);
       }
 
+      if (payload.promotional_price !== undefined) {
+        dataToUpdate.promotional_price = payload.promotional_price === null ? null : Number(payload.promotional_price);
+      }
+
       if (typeof payload.active === 'boolean') {
         dataToUpdate.active = payload.active;
       }
@@ -543,10 +543,6 @@ export class ProductsService {
           });
         }
         dataToUpdate.category_id = category.category_id;
-      }
-
-      if (payload.promotional_price !== undefined) {
-        dataToUpdate.promotional_price = payload.promotional_price === null ? null : Number(payload.promotional_price);
       }
 
       await this.prisma.tbl_products.update({
@@ -803,10 +799,6 @@ export class ProductsService {
             }
           }
 
-          if (payload.promotional_price !== undefined) {
-        dataToUpdate.promotional_price = payload.promotional_price === null ? null : Number(payload.promotional_price);
-      }
-
       await this.prisma.tbl_products.update({
             where: { product_id: existingProduct.product_id },
             data: {
@@ -832,3 +824,4 @@ export class ProductsService {
     }
   }
 }
+
