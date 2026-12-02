@@ -340,6 +340,7 @@
               <th>Preço</th>
               <th>Estoque Atual</th>
               <th>Repor / Ajustar (+/-)</th>
+              <th style="text-align:center; min-width:155px;">🔥 Promoção</th>
             </tr>
           </thead>
           <tbody id="stockTableBody"></tbody>
@@ -929,7 +930,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       } catch (err) {
         console.error('Erro ao carregar estoque:', err);
         document.getElementById('stockTableBody').innerHTML =
-          '<tr><td colspan="6" style="text-align: center; color: #dc2626; padding: 24px;">Erro ao carregar produtos do servidor. Verifique se o backend está ativo.</td></tr>';
+          '<tr><td colspan="7" style="text-align: center; color: #dc2626; padding: 24px;">Erro ao carregar produtos do servidor. Verifique se o backend está ativo.</td></tr>';
       }
     }
 
@@ -1026,6 +1027,59 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       } finally {
         btn.disabled = false;
         btn.textContent = 'Salvar Alterações';
+      }
+    }
+
+    async function handlePromoCheckbox(productId, isChecked) {
+      const product = allProducts.find(p => String(p.product_id) === String(productId));
+      if (!product) return;
+      const basePrice = Number(product.price || 0);
+      const newPromoValue = isChecked ? Number((basePrice * 0.85).toFixed(2)) : null;
+
+      try {
+        const res = await fetch(`${API_URL}/${productId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promotional_price: newPromoValue }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+          await loadStock();
+        } else {
+          alert(data.message || 'Erro ao atualizar status de promoção.');
+          await loadStock();
+        }
+      } catch (err) {
+        alert('Erro de conexão ao salvar promoção.');
+      }
+    }
+
+    async function saveInlinePromoPrice(productId, rawVal) {
+      const product = allProducts.find(p => String(p.product_id) === String(productId));
+      if (!product) return;
+      const basePrice = Number(product.price || 0);
+      const val = Number(String(rawVal).replace(',', '.'));
+
+      if (isNaN(val) || val <= 0 || val >= basePrice) {
+        alert(`Informe um preço promocional menor que R$ ${basePrice.toFixed(2).replace('.', ',')}.`);
+        await loadStock();
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}/${productId}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ promotional_price: Number(val.toFixed(2)) }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success !== false) {
+          await loadStock();
+        } else {
+          alert(data.message || 'Erro ao salvar preço promocional.');
+        }
+      } catch (err) {
+        alert('Erro de conexão ao salvar preço promocional.');
       }
     }
 
@@ -1164,7 +1218,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
       }
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">Nenhum produto encontrado para este filtro.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: #64748b; padding: 24px;">Nenhum produto encontrado para este filtro.</td></tr>';
         return;
       }
 
@@ -1218,6 +1272,18 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
             <td style="white-space: nowrap;">
               <input type="number" id="qty_${p.product_id}" class="stock-input" placeholder="+10" />
               <button type="button" class="btn-save" onclick="adjustStock(${p.product_id})">Aplicar</button>
+            </td>
+            <td style="text-align:center; background:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#fff1f2' : 'transparent'};">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:12px; color:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#be185d' : '#475569'};">
+                <input type="checkbox" ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? 'checked' : ''} onchange="handlePromoCheckbox(${p.product_id}, this.checked)" style="width:17px; height:17px; accent-color:#ff007f; cursor:pointer;" />
+                ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? 'Ativa' : 'Marcar'}
+              </label>
+              ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? `
+                <div style="margin-top:6px; display:flex; align-items:center; justify-content:center; gap:4px;">
+                  <span style="font-size:11px; font-weight:700; color:#be185d;">R$</span>
+                  <input type="number" step="0.01" min="0.01" value="${Number(p.promotional_price).toFixed(2)}" onchange="saveInlinePromoPrice(${p.product_id}, this.value)" style="width:82px; padding:4px 6px; border:1.5px solid #ff007f; border-radius:6px; font-size:12px; font-weight:800; color:#be185d; text-align:right; background:#fff;" />
+                </div>
+              ` : ''}
             </td>
           </tr>
         `;
@@ -1423,6 +1489,18 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
               <div style="font-size: 11px; color: #64748b;">Última compra: ${lastDateFmt}</div>
             </td>
             <td style="white-space: nowrap;">${waActionBtn}</td>
+            <td style="text-align:center; background:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#fff1f2' : 'transparent'};">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:800; font-size:12px; color:${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? '#be185d' : '#475569'};">
+                <input type="checkbox" ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? 'checked' : ''} onchange="handlePromoCheckbox(${p.product_id}, this.checked)" style="width:17px; height:17px; accent-color:#ff007f; cursor:pointer;" />
+                ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? 'Ativa' : 'Marcar'}
+              </label>
+              ${(Number(p.promotional_price) > 0 && Number(p.promotional_price) < Number(p.price)) ? `
+                <div style="margin-top:6px; display:flex; align-items:center; justify-content:center; gap:4px;">
+                  <span style="font-size:11px; font-weight:700; color:#be185d;">R$</span>
+                  <input type="number" step="0.01" min="0.01" value="${Number(p.promotional_price).toFixed(2)}" onchange="saveInlinePromoPrice(${p.product_id}, this.value)" style="width:82px; padding:4px 6px; border:1.5px solid #ff007f; border-radius:6px; font-size:12px; font-weight:800; color:#be185d; text-align:right; background:#fff;" />
+                </div>
+              ` : ''}
+            </td>
           </tr>
         `;
       }).join('');
@@ -2006,6 +2084,7 @@ https://efk-perfumaria.onrender.com/loja.html</textarea>
   </script>
 </body>
 </html>
+
 
 
 
